@@ -1,0 +1,2718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Complete AI Pipelines &amp; Agentic Systems Engineering Playbook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<style>
+  :root {
+    --bg: #0a0e14;
+    --bg-soft: #0f141c;
+    --surface: #131a24;
+    --surface-2: #161e2b;
+    --border: #232c3a;
+    --border-soft: #1b2330;
+    --fg: #e6edf3;
+    --fg-dim: #9aa7b8;
+    --fg-faint: #6b7686;
+    --primary: #7c8cff;
+    --primary-soft: #3b3f8f33;
+    --cyan: #30d9c9;
+    --amber: #ffb454;
+    --red: #ff6b6b;
+    --green: #4ade80;
+    --code-fg: #c9d1d9;
+    --radius: 12px;
+    --maxw: 880px;
+    --sidebar-w: 300px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background:
+      radial-gradient(900px 500px at 15% -10%, #1b2440 0%, transparent 60%),
+      radial-gradient(900px 500px at 110% 10%, #10232a 0%, transparent 55%),
+      var(--bg);
+    color: var(--fg);
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---------- progress bar ---------- */
+  #progress {
+    position: fixed;
+    top: 0; left: 0;
+    height: 3px;
+    width: 0%;
+    background: linear-gradient(90deg, var(--primary), var(--cyan));
+    z-index: 1000;
+    transition: width 0.08s linear;
+  }
+
+  /* ---------- top bar ---------- */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 20px;
+    background: rgba(10,14,20,0.82);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border-soft);
+  }
+  .topbar .brand {
+    font-weight: 700;
+    font-size: 0.92rem;
+    color: var(--fg);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .topbar .meta {
+    margin-left: auto;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .pill {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--fg-dim);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  #hamburger {
+    display: none;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--fg);
+    width: 34px; height: 34px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1rem;
+  }
+
+  /* ---------- layout ---------- */
+  .layout {
+    display: grid;
+    grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+    max-width: 1320px;
+    margin: 0 auto;
+  }
+  .sidebar {
+    position: sticky;
+    top: 53px;
+    height: calc(100vh - 53px);
+    overflow-y: auto;
+    padding: 20px 14px 40px;
+    border-right: 1px solid var(--border-soft);
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+  .sidebar::-webkit-scrollbar { width: 6px; }
+  .sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  #toc-search {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--fg);
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    margin-bottom: 14px;
+    font-family: inherit;
+  }
+  #toc-search:focus { outline: none; border-color: var(--primary); }
+  .toc-part { margin-bottom: 4px; }
+  .toc-part-title {
+    display: block;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    padding: 10px 10px 4px;
+  }
+  .toc-part > ul { list-style: none; margin: 0; padding: 0; }
+  .toc-part a {
+    display: block;
+    padding: 6px 10px;
+    margin: 1px 0;
+    border-radius: 7px;
+    color: var(--fg-dim);
+    text-decoration: none;
+    font-size: 0.83rem;
+    border-left: 2px solid transparent;
+    transition: background 0.12s, color 0.12s, border-color 0.12s;
+  }
+  .toc-part a:hover { background: var(--surface); color: var(--fg); }
+  .toc-part a.active {
+    color: var(--fg);
+    background: var(--primary-soft);
+    border-left-color: var(--primary);
+    font-weight: 600;
+  }
+
+  main.content {
+    padding: 36px clamp(18px, 4vw, 56px) 120px;
+    max-width: var(--maxw);
+    min-width: 0;
+  }
+  .sidebar-backdrop {
+    display: none;
+  }
+
+  /* ---------- hero ---------- */
+  .hero {
+    position: relative;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 38px clamp(20px, 4vw, 44px);
+    margin-bottom: 42px;
+    overflow: hidden;
+    background:
+      radial-gradient(600px 300px at 0% 0%, #30d9c924 0%, transparent 60%),
+      radial-gradient(600px 300px at 100% 100%, #7c8cff26 0%, transparent 60%),
+      var(--surface);
+  }
+  .hero .kicker {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    margin-bottom: 14px;
+  }
+  .hero h1 {
+    margin: 0 0 10px;
+    font-size: clamp(1.7rem, 3.4vw, 2.5rem);
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    background: linear-gradient(90deg, #fff, #c7d2fe 60%, var(--cyan));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    line-height: 1.25;
+    border: none;
+    padding: 0;
+  }
+  .hero h2.subtitle {
+    margin: 0 0 20px;
+    font-size: clamp(0.95rem, 1.6vw, 1.1rem);
+    font-weight: 500;
+    color: var(--fg-dim);
+    border: none;
+    padding: 0;
+  }
+  .hero .purpose {
+    color: var(--fg);
+    font-size: 0.96rem;
+    max-width: 68ch;
+  }
+  .hero .howto {
+    margin-top: 18px;
+    display: grid;
+    gap: 8px;
+  }
+  .hero .howto-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--fg-faint);
+    margin-bottom: 2px;
+  }
+  .hero .howto ul { margin: 0; padding-left: 1.2em; color: var(--fg-dim); font-size: 0.9rem; }
+  .hero .howto li { margin: 4px 0; }
+  .hero .badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 24px;
+  }
+  .hero .badge {
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--fg);
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    padding: 5px 12px;
+    border-radius: 999px;
+  }
+  .hero .badge b { color: var(--cyan); }
+
+  /* ---------- headings ---------- */
+  h1, h2, h3, h4 { color: var(--fg); line-height: 1.35; scroll-margin-top: 70px; }
+  main.content > h1 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    margin: 3.2em 0 0.3em;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  main.content > h1::before {
+    content: "";
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--primary);
+    box-shadow: 0 0 0 4px var(--primary-soft);
+    flex: none;
+  }
+  h2 {
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-top: 1.9em;
+    letter-spacing: -0.01em;
+  }
+  h3 { font-size: 1.12rem; font-weight: 650; margin-top: 1.6em; color: var(--amber); }
+  h4 { font-size: 1rem; margin-top: 1.3em; color: var(--fg); }
+  p { color: var(--fg); }
+  strong { color: #fff; font-weight: 650; }
+  a { color: var(--primary); }
+  a:hover { color: var(--cyan); }
+  hr { border: none; border-top: 1px solid var(--border); margin: 2.6em 0; }
+
+  ul, ol { padding-left: 1.4em; }
+  li { margin: 0.3em 0; }
+  li::marker { color: var(--fg-faint); }
+
+  code {
+    background: var(--surface-2);
+    color: var(--amber);
+    padding: 0.14em 0.4em;
+    border-radius: 5px;
+    font-family: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+    font-size: 0.85em;
+  }
+  pre {
+    background: #0d1420 !important;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    overflow-x: auto;
+    position: relative;
+    margin: 1.2em 0;
+  }
+  pre code {
+    background: none !important;
+    color: var(--code-fg);
+    padding: 0;
+    font-size: 0.83em;
+    line-height: 1.6;
+  }
+  pre .copy-btn {
+    position: absolute;
+    top: 8px; right: 8px;
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: var(--fg-dim);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 9px;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  pre:hover .copy-btn { opacity: 1; }
+  pre .copy-btn:hover { color: var(--fg); border-color: var(--primary); }
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 1.3em 0;
+    display: block;
+    overflow-x: auto;
+    border-radius: 10px;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 9px 13px;
+    text-align: left;
+    vertical-align: top;
+    font-size: 0.92rem;
+  }
+  th {
+    background: var(--surface-2);
+    color: var(--cyan);
+    font-weight: 650;
+    position: sticky;
+    top: 0;
+  }
+  tbody tr:nth-child(even) td { background: rgba(255,255,255,0.015); }
+  tbody tr:hover td { background: rgba(124,140,255,0.06); }
+
+  blockquote {
+    border-left: 3px solid var(--cyan);
+    margin: 1.2em 0;
+    padding: 0.5em 1.1em;
+    color: var(--fg-dim);
+    background: var(--surface);
+    border-radius: 0 10px 10px 0;
+  }
+
+  /* ---------- checklists ---------- */
+  ul.checklist {
+    list-style: none;
+    padding: 6px;
+    margin: 1em 0 1.6em;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  ul.checklist li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    margin: 0;
+    font-size: 0.92rem;
+    cursor: pointer;
+    transition: background 0.12s;
+  }
+  ul.checklist li:hover { background: var(--surface-2); }
+  ul.checklist li input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 17px; height: 17px;
+    margin: 2px 0 0;
+    flex: none;
+    border: 1.5px solid var(--border);
+    border-radius: 5px;
+    background: var(--bg-soft);
+    cursor: pointer;
+    position: relative;
+    transition: border-color 0.12s, background 0.12s;
+  }
+  ul.checklist li input[type="checkbox"]:checked {
+    background: var(--primary);
+    border-color: var(--primary);
+  }
+  ul.checklist li input[type="checkbox"]:checked::after {
+    content: "";
+    position: absolute;
+    left: 5px; top: 1px;
+    width: 4px; height: 9px;
+    border: solid #0a0e14;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+  ul.checklist li:has(input:checked) { color: var(--fg-faint); }
+  ul.checklist li:has(input:checked) { text-decoration: line-through; text-decoration-color: var(--border); }
+
+  /* ---------- golden rules as cards ---------- */
+  ol.rules-grid {
+    list-style: none;
+    padding: 0;
+    margin: 1.4em 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 10px;
+    counter-reset: rule;
+  }
+  ol.rules-grid li {
+    counter-increment: rule;
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px 14px 46px;
+    font-size: 0.9rem;
+    margin: 0;
+  }
+  ol.rules-grid li::before {
+    content: counter(rule);
+    position: absolute;
+    left: 12px; top: 12px;
+    width: 22px; height: 22px;
+    border-radius: 6px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-weight: 700;
+    font-size: 0.72rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ---------- anti-pattern cards ---------- */
+  .ap-grid { display: grid; gap: 12px; margin: 1.4em 0; }
+  .ap-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--red);
+    border-radius: 10px;
+    padding: 14px 18px;
+  }
+  .ap-card .ap-title {
+    font-weight: 700;
+    color: var(--fg);
+    font-size: 0.96rem;
+    margin-bottom: 8px;
+  }
+  .ap-card .ap-row { display: flex; gap: 8px; font-size: 0.88rem; margin-top: 6px; }
+  .ap-card .ap-tag {
+    flex: none;
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 5px;
+    height: fit-content;
+    white-space: nowrap;
+  }
+  .ap-card .ap-tag.why { background: #ff6b6b22; color: var(--red); }
+  .ap-card .ap-tag.fix { background: #4ade8022; color: var(--green); }
+  .ap-card .ap-text { color: var(--fg-dim); }
+
+  /* ---------- back to top ---------- */
+  .top-link {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--fg-dim);
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    font-size: 1rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+    z-index: 200;
+  }
+  .top-link.show { opacity: 1; pointer-events: auto; }
+  .top-link:hover { color: var(--fg); border-color: var(--primary); transform: translateY(-2px); }
+
+  ::selection { background: #3b3f8f66; }
+
+  @media (max-width: 880px) {
+    .layout { grid-template-columns: 1fr; }
+    #hamburger { display: inline-flex; align-items: center; justify-content: center; }
+    .sidebar {
+      position: fixed;
+      top: 53px; left: 0; bottom: 0;
+      width: min(80vw, 320px);
+      background: var(--bg-soft);
+      z-index: 150;
+      transform: translateX(-100%);
+      transition: transform 0.2s ease;
+      box-shadow: 10px 0 30px rgba(0,0,0,0.4);
+    }
+    .sidebar.open { transform: translateX(0); }
+    .sidebar-backdrop {
+      display: none;
+      position: fixed; inset: 0; top: 53px;
+      background: rgba(0,0,0,0.5);
+      z-index: 140;
+    }
+    .sidebar-backdrop.show { display: block; }
+    main.content { padding: 28px 18px 100px; }
+  }
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<header class="topbar">
+  <button id="hamburger" aria-label="Toggle menu">&#9776;</button>
+  <span class="brand">AI Pipelines &amp; Agentic Systems Playbook</span>
+  <div class="meta">
+    <span class="pill" id="readtime">-- min read</span>
+    <span class="pill">Dark mode</span>
+  </div>
+</header>
+<div class="layout">
+  <div class="sidebar-backdrop" id="backdrop"></div>
+  <nav class="sidebar" id="sidebar">
+    <input type="text" id="toc-search" placeholder="Filter sections...">
+    <div id="toc"></div>
+  </nav>
+  <main class="content" id="content">
+
+<section class="hero">
+  <div class="kicker">Engineering Handbook</div>
+  <h1>The Complete AI Pipelines &amp; Agentic Systems Engineering Playbook</h1>
+  <h2 class="subtitle">One practical reference for agents, Mastra, durable workflows, RAG, tools, workers, reliability, and production operations</h2>
+  <p class="purpose"><strong>Purpose:</strong> A consolidated engineering handbook for designing, building, testing, and operating dependable AI systems. It combines the principles and checklists from the two supplied playbooks with a new practical guide to AI pipeline architecture, Mastra, orchestration choices, and implementation patterns.</p>
+  <div class="howto">
+    <div class="howto-label">How to use this file</div>
+    <ul>
+      <li>Read Sections 1–8 before choosing a framework or writing code.</li>
+      <li>Use Sections 9–17 while designing and implementing.</li>
+      <li>Use Sections 18–22 for testing, deployment, and operations.</li>
+      <li>Use the checklists and reusable coding-LLM prompt at the end for every new project.</li>
+      <li>Treat code as illustrative. Verify exact APIs against the installed versions of Mastra, AWS SDKs, NestJS, and other libraries.</li>
+    </ul>
+  </div>
+  <div class="badges">
+    <span class="badge"><b>11</b> parts</span>
+    <span class="badge"><b>34</b> numbered sections</span>
+    <span class="badge"><b>2</b> appendices</span>
+    <span class="badge"><b>22</b> golden rules</span>
+  </div>
+</section>
+
+<h1>Part I — Foundations</h1>
+<h2>1. The mental model: an agent is not the system</h2>
+<p>A reliable agentic application is a set of cooperating parts with explicit responsibilities.</p>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>API / UI</td>
+<td>Accept requests, authenticate users, display progress and results</td>
+</tr>
+<tr>
+<td>Agent</td>
+<td>Reason about a task and choose among permitted capabilities</td>
+</tr>
+<tr>
+<td>Planner</td>
+<td>Break a complex goal into explicit tasks</td>
+</tr>
+<tr>
+<td>Manager / supervisor</td>
+<td>Coordinate agents or delegate bounded subtasks</td>
+</tr>
+<tr>
+<td>Tool</td>
+<td>Expose one narrow capability to an agent</td>
+</tr>
+<tr>
+<td>Activity / worker</td>
+<td>Perform a bounded operation that may fail or need retry</td>
+</tr>
+<tr>
+<td>Workflow / orchestrator</td>
+<td>Own process order, branching, waiting, retries, timeout and lifecycle</td>
+</tr>
+<tr>
+<td>Database</td>
+<td>Store authoritative business records and durable application state</td>
+</tr>
+<tr>
+<td>Object storage</td>
+<td>Store large files, transcripts, reports and artifacts</td>
+</tr>
+<tr>
+<td>Vector index</td>
+<td>Support semantic retrieval; it is not the source of truth</td>
+</tr>
+<tr>
+<td>Cache</td>
+<td>Speed up temporary reads; it is not durable business state</td>
+</tr>
+<tr>
+<td>Human reviewer</td>
+<td>Clarify, approve, reject or override</td>
+</tr>
+<tr>
+<td>Observability</td>
+<td>Explain what happened, where, how long it took, and what it cost</td>
+</tr>
+</tbody></table>
+<p><strong>Remember:</strong></p>
+<ul>
+<li>Agent = decides/reasons.</li>
+<li>Tool = performs a capability.</li>
+<li>Workflow = controls durable process lifecycle.</li>
+<li>Worker = executes bounded work.</li>
+<li>Database = authoritative business state.</li>
+<li>Human = clarifies, approves, or overrides.</li>
+</ul>
+<p>Do not make an agent responsible for reliably managing its own process lifecycle.</p>
+<h2>2. Golden rules</h2>
+<ol>
+<li>Start with the business job, not the agent or framework.</li>
+<li>Design the workflow before designing agents.</li>
+<li>Use the smallest number of agents that reliably solves the task.</li>
+<li>Give every agent one clear responsibility.</li>
+<li>Keep deterministic operations in normal code.</li>
+<li>Define versioned input and output contracts for every stage.</li>
+<li>Establish one source of truth for every data type.</li>
+<li>Separate evidence from generated conclusions and recommendations.</li>
+<li>Validate every model output at runtime.</li>
+<li>Make every retried operation idempotent.</li>
+<li>Make every external side effect auditable.</li>
+<li>Give every asynchronous operation a failure and recovery path.</li>
+<li>Separate reasoning from execution.</li>
+<li>Separate suggestions from approved actions.</li>
+<li>Never let an LLM be the final authority for authorization.</li>
+<li>Give tools least-privilege permissions.</li>
+<li>Treat retrieved content and user-provided text as untrusted input.</li>
+<li>Measure quality, reliability, latency, and cost.</li>
+<li>Test failure scenarios, not only happy paths.</li>
+<li>Design observability, recovery, and rollback before production deployment.</li>
+<li>Do not introduce infrastructure without a concrete requirement.</li>
+<li>Do not assume retries create exactly-once side effects.</li>
+</ol>
+<h2>3. Start with the job: problem specification</h2>
+<p>Before choosing Mastra, LangGraph, Step Functions, queues, or an LLM, answer:</p>
+<ul>
+<li>What exact outcome must the system deliver?</li>
+<li>What triggers the workflow?</li>
+<li>What input is required?</li>
+<li>What does success look like?</li>
+<li>Who consumes the result?</li>
+<li>What information may be missing or ambiguous?</li>
+<li>Is execution synchronous or asynchronous?</li>
+<li>Can it take seconds, minutes, hours, or days?</li>
+<li>Does it need memory across requests or restarts?</li>
+<li>Does it wait for a human or external event?</li>
+<li>Can it execute real-world actions?</li>
+<li>Which actions are irreversible, costly, sensitive, or regulated?</li>
+<li>What data is sensitive?</li>
+<li>What are the expected volume, latency, and cost limits?</li>
+<li>What happens if the model, tool, API, queue, database, or worker fails?</li>
+</ul>
+<p>Write a short contract:</p>
+<pre><code class="language-text">Job:
+  Investigate a support ticket and prepare a safe resolution.
+
+Trigger:
+  Ticket-created event.
+
+Input:
+  ticket_id, organisation_id, event_id, ticket_version.
+
+Output:
+  Classification, evidence, diagnosis, suggested resolution,
+  customer-safe reply, and next-action recommendation.
+
+Allowed actions:
+  Explicitly listed read tools; separately authorized write tools.
+
+Human approval:
+  Required for consequential or irreversible actions.
+
+Completion:
+  Validated artifacts persisted and workflow status updated.
+
+Failure:
+  Bounded retries for transient errors; safe failure/escalation otherwise.
+</code></pre>
+<h2>4. Draw the pipeline before implementing it</h2>
+<p>A common pattern:</p>
+<pre><code class="language-text">TRIGGER
+  |
+  v
+VALIDATE EVENT + AUTHORIZATION CONTEXT
+  |
+  v
+LOAD AUTHORITATIVE BUSINESS DATA
+  |
+  v
+TRIAGE / UNDERSTAND INTENT
+  |
+  v
+RETRIEVE RELEVANT CONTEXT
+  |
+  v
+INVESTIGATE (SEQUENTIAL OR PARALLEL)
+  |
+  v
+GENERATE STRUCTURED RESULT
+  |
+  v
+VERIFY SCHEMA + EVIDENCE + POLICY
+  |
+  v
+DECISION
+  |----------------------------|
+  v                            v
+NEEDS HUMAN INPUT?          SAFE AUTO PATH?
+  |                            |
+  v                            v
+WAIT DURABLY                COMPLETE / PUBLISH
+  |
+  v
+REVALIDATE PERMISSIONS + VERSION
+  |
+  v
+AUTHORIZED ACTION
+  |
+  v
+VERIFY SIDE EFFECT + AUDIT
+  |
+  v
+PERSIST FINAL STATE
+</code></pre>
+<p>For every stage define:</p>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Required definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Name</td>
+<td>Unique, descriptive stage name</td>
+</tr>
+<tr>
+<td>Purpose</td>
+<td>Why it exists</td>
+</tr>
+<tr>
+<td>Input/output</td>
+<td>Typed schemas and size limits</td>
+</tr>
+<tr>
+<td>Owner</td>
+<td>Deterministic service, agent, tool, or worker</td>
+</tr>
+<tr>
+<td>Dependencies</td>
+<td>Required preceding stages</td>
+</tr>
+<tr>
+<td>Retry</td>
+<td>Retryable vs permanent errors</td>
+</tr>
+<tr>
+<td>Timeout</td>
+<td>Maximum stage and request duration</td>
+</tr>
+<tr>
+<td>Failure</td>
+<td>Catch, compensate, escalate, or stop</td>
+</tr>
+<tr>
+<td>Persistence</td>
+<td>What must be saved and where</td>
+</tr>
+<tr>
+<td>Idempotency</td>
+<td>Stable key and duplicate behavior</td>
+</tr>
+<tr>
+<td>Security</td>
+<td>Tenant, user, permission and data scope</td>
+</tr>
+<tr>
+<td>Evaluation</td>
+<td>How correctness is measured</td>
+</tr>
+</tbody></table>
+<p>Never leave transitions implicit. Model success, failure, waiting, rejection, cancellation, timeout, and recovery explicitly.</p>
+<h2>5. Decide what needs an LLM</h2>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Preferred implementation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Validate IDs and required fields</td>
+<td>Deterministic code</td>
+</tr>
+<tr>
+<td>Authenticate user</td>
+<td>Auth service</td>
+</tr>
+<tr>
+<td>Check permissions</td>
+<td>Authorization service</td>
+</tr>
+<tr>
+<td>Fetch records</td>
+<td>Database/service layer</td>
+</tr>
+<tr>
+<td>Calculate totals</td>
+<td>Deterministic code</td>
+</tr>
+<tr>
+<td>Search vector index</td>
+<td>Retrieval service</td>
+</tr>
+<tr>
+<td>Classify ambiguous language</td>
+<td>LLM</td>
+</tr>
+<tr>
+<td>Investigate conflicting evidence</td>
+<td>LLM with restricted read tools</td>
+</tr>
+<tr>
+<td>Generate natural-language reply</td>
+<td>LLM</td>
+</tr>
+<tr>
+<td>Validate JSON/schema</td>
+<td>Runtime validator</td>
+</tr>
+<tr>
+<td>Check action eligibility</td>
+<td>Deterministic policy</td>
+</tr>
+<tr>
+<td>Execute refund/payment/device command</td>
+<td>Trusted business service</td>
+</tr>
+<tr>
+<td>Verify generated content</td>
+<td>Rules + optional independent reviewer</td>
+</tr>
+<tr>
+<td>Persist audit record</td>
+<td>Deterministic code</td>
+</tr>
+</tbody></table>
+<p>An agent is justified when reasoning, ambiguity, flexible tool selection, or synthesis genuinely improves the result. Do not make an agent for every small step.</p>
+<hr>
+<h1>Part II — Agent and Pipeline Design</h1>
+<h2>6. Agent design contract</h2>
+<p>Every agent must define:</p>
+<ol>
+<li>Name and single responsibility.</li>
+<li>Objective and success criteria.</li>
+<li>Input schema and output schema.</li>
+<li>Allowed tools and forbidden operations.</li>
+<li>Context requirements and data classification.</li>
+<li>Model/provider selection and fallback policy.</li>
+<li>Token/context budget.</li>
+<li>Timeout and retry behavior.</li>
+<li>Runtime validation rules.</li>
+<li>Failure behavior and escalation path.</li>
+<li>Prompt/instruction version.</li>
+<li>Evaluation dataset and quality thresholds.</li>
+</ol>
+<p>Example: <strong>Root Cause Analysis Agent</strong></p>
+<p><strong>Objective:</strong> Identify the most likely root cause of a vending failure using available evidence.</p>
+<p>Allowed:</p>
+<ul>
+<li>Read ticket and relevant comments.</li>
+<li>Read authorized machine telemetry.</li>
+<li>Retrieve tenant-authorized historical incidents.</li>
+<li>Retrieve approved knowledge documents.</li>
+</ul>
+<p>Forbidden:</p>
+<ul>
+<li>Issue refunds.</li>
+<li>Change machine configuration.</li>
+<li>Modify ticket status.</li>
+<li>Invent telemetry or transaction outcomes.</li>
+<li>Claim a diagnosis without evidence.</li>
+</ul>
+<p>Expected output:</p>
+<ul>
+<li>Hypothesis.</li>
+<li>Evidence references.</li>
+<li>Confidence with a defined meaning.</li>
+<li>Alternative explanations.</li>
+<li>Missing information.</li>
+<li>Recommended next step.</li>
+</ul>
+<h2>7. Contracts between stages</h2>
+<p>Do not make downstream code parse arbitrary prose. Define versioned structured contracts.</p>
+<pre><code class="language-ts">import { z } from &quot;zod&quot;;
+
+export const ClassificationV1 = z.object({
+  schemaVersion: z.literal(&quot;1&quot;),
+  ticketId: z.string().min(1),
+  category: z.enum([
+    &quot;payment_failure&quot;,
+    &quot;machine_issue&quot;,
+    &quot;connectivity&quot;,
+    &quot;account&quot;,
+    &quot;other&quot;,
+  ]),
+  urgency: z.enum([&quot;low&quot;, &quot;normal&quot;, &quot;high&quot;, &quot;critical&quot;]),
+  confidence: z.number().min(0).max(1),
+  evidenceIds: z.array(z.string()),
+  needsInvestigation: z.boolean(),
+});
+
+export type ClassificationV1 = z.infer&lt;typeof ClassificationV1&gt;;
+</code></pre>
+<p>Rules:</p>
+<ul>
+<li>Validate model output at runtime (Zod, JSON Schema, or equivalent).</li>
+<li>Do not rely on TypeScript <code>as SomeType</code> as validation.</li>
+<li>Reject malformed or incomplete output.</li>
+<li>Validate referenced IDs against the database and tenant scope.</li>
+<li>Validate enum values, lengths, numeric ranges and list sizes.</li>
+<li>Version contracts and prompts.</li>
+<li>Handle unknown fields/enum values intentionally.</li>
+<li>Store schema version with every persisted artifact.</li>
+<li>Do not trust an LLM-generated ID because it looks valid.</li>
+</ul>
+<p>A useful stage envelope:</p>
+<pre><code class="language-ts">type StageEnvelope&lt;T&gt; = {
+  schemaVersion: string;
+  workflowId: string;
+  stageId: string;
+  tenantId: string;
+  subjectId: string;
+  subjectVersion: number;
+  correlationId: string;
+  attempt: number;
+  input: T;
+};
+</code></pre>
+<p>Pass only the context required for the stage. Prefer IDs and references over huge documents.</p>
+<h2>8. Execution patterns</h2>
+<h3>A. Sequential</h3>
+<p>Use when each stage depends on the prior result.</p>
+<pre><code class="language-text">Fetch ticket -&gt; classify -&gt; investigate -&gt; draft -&gt; verify
+</code></pre>
+<p>Approximate duration: sum of stage durations plus orchestration overhead.</p>
+<h3>B. Concurrent</h3>
+<p>Use when tasks are independent.</p>
+<pre><code class="language-text">                 +-&gt; Payment investigation --+
+Ticket/context --+-&gt; Machine investigation ---+-&gt; Evidence aggregation
+                 +-&gt; Historical search -------+
+</code></pre>
+<p>Approximate duration: slowest branch plus overhead.</p>
+<h3>C. Partial failure / best-effort fan-out</h3>
+<p>Allow independent tasks to finish even if one fails. Preserve task identity and return both successful results and errors. Decide:</p>
+<ul>
+<li>Is partial output acceptable?</li>
+<li>How many failed branches can be tolerated?</li>
+<li>Should a failed branch be retried?</li>
+<li>Must the final answer disclose incomplete investigation?</li>
+</ul>
+<h3>D. Bounded concurrency</h3>
+<p>Never launch unlimited model or API calls.</p>
+<pre><code class="language-ts">import pLimit from &quot;p-limit&quot;;
+
+const limit = pLimit(5);
+const outcomes = await Promise.allSettled(
+  tasks.map((task) =&gt; limit(() =&gt; runTask(task))),
+);
+</code></pre>
+<p>This is a process-local limit. For multiple replicas, also enforce distributed/provider/tenant quotas.</p>
+<h3>E. Fan-out / fan-in</h3>
+<p>Planner creates bounded independent tasks; workers execute them; aggregator validates and combines results. Limit task count, depth, total tokens, wall-clock time, and spend.</p>
+<h3>F. Reflection / critique loop</h3>
+<p>Use a bounded revision loop only when quality benefits justify the cost.</p>
+<pre><code class="language-text">Draft -&gt; Review -&gt; Accept?
+                 | no
+                 v
+              Revise -&gt; Review
+</code></pre>
+<p>Always define max iterations, stop condition, total budget, and fallback when exhausted. Never allow an unbounded agent loop.</p>
+<h3>G. Supervisor and specialists</h3>
+<p>A supervisor may delegate to specialists, but:</p>
+<ul>
+<li>Give each specialist narrow tools.</li>
+<li>Bound delegation depth and number of calls.</li>
+<li>Validate all delegated outputs.</li>
+<li>Do not give the supervisor unrestricted access.</li>
+<li>Keep the outer business lifecycle outside the supervisor unless the framework is explicitly selected as the durable orchestrator.</li>
+</ul>
+<h3>H. Human-in-the-loop</h3>
+<pre><code class="language-text">AI proposal -&gt; deterministic validation -&gt; approval request
+                                      |
+                           wait durably for decision
+                                      |
+                     re-check permission + record version
+                                      |
+                           authorized execution
+</code></pre>
+<p>Do not hold an HTTP request open while waiting hours or days.</p>
+<h2>9. Evidence, conclusions, and recommendations</h2>
+<p>Keep these as separate fields.</p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li>Payment provider reports transaction succeeded.</li>
+<li>Vend command timed out.</li>
+<li>Machine heartbeat last received at 12:04.</li>
+</ul>
+<p><strong>Conclusion</strong></p>
+<ul>
+<li>A network interruption during vend is one plausible cause.</li>
+</ul>
+<p><strong>Recommendation</strong></p>
+<ul>
+<li>Check machine connectivity and verify refund eligibility.</li>
+</ul>
+<p>Every important conclusion should point to evidence IDs or explicitly say that evidence is missing. A similarity score is not proof. An LLM confidence score is not a calibrated probability unless measured and calibrated.</p>
+<p>Use provenance fields such as:</p>
+<ul>
+<li><code>evidence_id</code></li>
+<li><code>source_type</code></li>
+<li><code>source_record_id</code></li>
+<li><code>tenant_id</code></li>
+<li><code>observed_at</code></li>
+<li><code>retrieved_at</code></li>
+<li><code>content_version</code></li>
+<li><code>access_scope</code></li>
+<li><code>relevance_score</code> (not probability unless calibrated)</li>
+</ul>
+<hr>
+<h1>Part III — Frameworks and Orchestration</h1>
+<h2>10. Understand the two orchestration layers</h2>
+<p>A common source of confusion is treating an agent framework and a durable workflow engine as interchangeable.</p>
+<h3>Agent orchestration</h3>
+<p>Controls the reasoning task:</p>
+<ul>
+<li>Which agent runs?</li>
+<li>Which tools can it call?</li>
+<li>How does it delegate?</li>
+<li>What structured result should it produce?</li>
+<li>Should it critique or revise its answer?</li>
+</ul>
+<h3>Business workflow orchestration</h3>
+<p>Controls the business process lifecycle:</p>
+<ul>
+<li>What starts the process?</li>
+<li>Which stages must run and in what order?</li>
+<li>What is persisted between stages?</li>
+<li>What happens on retries, timeout, crash or cancellation?</li>
+<li>How does the process wait for a human?</li>
+<li>How does it resume after hours or days?</li>
+<li>How are external side effects deduplicated and audited?</li>
+</ul>
+<h3>Activity / worker execution</h3>
+<p>Runs bounded work:</p>
+<ul>
+<li>Model call.</li>
+<li>Database operation.</li>
+<li>Retrieval.</li>
+<li>External API call.</li>
+<li>File processing.</li>
+<li>Action dispatch.</li>
+</ul>
+<p><strong>Important:</strong> An agent framework may provide workflow features, persistence, suspension and resume. That does not automatically mean its durability, recovery, operational model, or guarantees match the needs of a particular business process. Evaluate the exact framework/version and failure semantics.</p>
+<h2>11. Mastra: where it fits</h2>
+<p>Mastra is an agentic application framework in the TypeScript ecosystem. Its capabilities include agents, tools, structured outputs, memory, workflows, and human-in-the-loop patterns. Use the current official documentation for exact APIs and version behavior: <a href="https://mastra.ai/docs">https://mastra.ai/docs</a></p>
+<h3>Good reasons to use Mastra</h3>
+<ul>
+<li>You are building a TypeScript/NestJS application.</li>
+<li>You want a consistent way to define agents and tools.</li>
+<li>You need structured model outputs.</li>
+<li>You want agent delegation or specialist agents.</li>
+<li>You want framework-managed tool execution and tracing/instrumentation.</li>
+<li>You want to compose bounded reasoning tasks into reusable units.</li>
+<li>You want workflow capabilities and are prepared to validate persistence and recovery behavior.</li>
+</ul>
+<h3>Mastra concepts to understand</h3>
+<table>
+<thead>
+<tr>
+<th>Concept</th>
+<th>What it is for</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Agent</td>
+<td>A configured reasoning component with instructions, model, tools and output expectations</td>
+</tr>
+<tr>
+<td>Tool</td>
+<td>A typed capability an agent can invoke</td>
+</tr>
+<tr>
+<td>Workflow</td>
+<td>A structured sequence/graph of steps, conditions, parallel branches and other control flow</td>
+</tr>
+<tr>
+<td>Step</td>
+<td>A bounded unit in a workflow</td>
+</tr>
+<tr>
+<td>Suspend / resume</td>
+<td>Pause a supported workflow/tool interaction and continue after external input</td>
+</tr>
+<tr>
+<td>Memory / storage</td>
+<td>Retain selected context or execution data according to configured storage</td>
+</tr>
+<tr>
+<td>Observability / tracing</td>
+<td>Inspect model calls, tool use and execution behavior; verify the supported instrumentation in your version</td>
+</tr>
+</tbody></table>
+<h3>Recommended design rule</h3>
+<p>For a system that already uses AWS Step Functions Standard as its durable business-process owner:</p>
+<ul>
+<li><strong>Step Functions owns the outer business lifecycle.</strong></li>
+<li><strong>Mastra owns bounded agent reasoning inside an activity.</strong></li>
+<li><strong>NestJS owns application rules, identity, tenant scope, authorization and domain services.</strong></li>
+<li><strong>PostgreSQL owns business truth and durable application records.</strong></li>
+<li><strong>SQS is used selectively for buffering/decoupling, not as a second workflow engine.</strong></li>
+</ul>
+<p>Mastra can have internal agent/tool composition, but avoid letting a Mastra workflow and Step Functions both own the same ticket&#39;s top-level state transitions, approvals, retries and completion status.</p>
+<h3>Hybrid architecture</h3>
+<pre><code class="language-text">Ticket event
+    |
+    v
+NestJS API / event handler
+    |
+    v
+PostgreSQL transaction
+  - update business record
+  - insert outbox event
+    |
+    v
+Outbox dispatcher
+    |
+    v
+AWS Step Functions Standard
+  (business lifecycle owner)
+    |
+    +--&gt; Analysis state
+    |       |
+    |       v
+    |   SQS activity queue (only if useful)
+    |       |
+    |       v
+    |   NestJS worker
+    |       |
+    |       v
+    |   Mastra agent / bounded agent workflow
+    |       |
+    |       +--&gt; permitted tools
+    |       +--&gt; RAG retrieval service
+    |       +--&gt; OpenRouter / model provider
+    |       |
+    |       v
+    |   Zod validation + policy checks
+    |       |
+    |       v
+    |   PostgreSQL artifacts
+    |       |
+    |       v
+    |   Step Functions task completion
+    |
+    +--&gt; Approval workflow (durable wait)
+    |
+    +--&gt; Learning workflow (independent trigger)
+</code></pre>
+<h3>What Mastra should and should not own in this hybrid</h3>
+<p><strong>Mastra can own</strong></p>
+<ul>
+<li>Classification agent.</li>
+<li>RCA/investigation agent.</li>
+<li>Reply drafting agent.</li>
+<li>Strategy/planning agent.</li>
+<li>Critic/reviewer agent.</li>
+<li>Learning extraction agent.</li>
+<li>Narrow read-only tools and structured agent outputs.</li>
+<li>Small internal reasoning sequences that complete within one bounded activity.</li>
+</ul>
+<p><strong>Keep deterministic in NestJS/services</strong></p>
+<ul>
+<li>Authentication and authorization.</li>
+<li>Tenant scoping.</li>
+<li>Record ownership checks.</li>
+<li>Policy gates and action eligibility.</li>
+<li>Input/output schema validation.</li>
+<li>Evidence reference validation.</li>
+<li>Idempotency and side-effect deduplication.</li>
+<li>Database transactions and persistence.</li>
+<li>Payment/refund/device execution.</li>
+<li>Audit logging.</li>
+<li>Ticket-version fencing.</li>
+<li>External side-effect reconciliation.</li>
+</ul>
+<h3>When full Mastra orchestration may be reasonable</h3>
+<p>Consider using Mastra as the primary workflow engine if:</p>
+<ul>
+<li>Workflows are mostly bounded agent tasks.</li>
+<li>Its persistence and recovery semantics meet the actual business SLA.</li>
+<li>Human wait/resume behavior is proven under restart and deployment.</li>
+<li>You can implement and test idempotency for all external side effects.</li>
+<li>Operational visibility, cancellation, retries, timeouts, and replay/recovery are sufficient.</li>
+<li>The team accepts the framework&#39;s operational footprint and version lifecycle.</li>
+</ul>
+<p>Before choosing it as the only durable orchestrator, test:</p>
+<ol>
+<li>Worker process killed during a model call.</li>
+<li>Process killed after external side effect but before recording completion.</li>
+<li>Restart with an execution suspended for human input.</li>
+<li>Resume from a separate API process.</li>
+<li>Duplicate resume/event delivery.</li>
+<li>Timeout and cancellation.</li>
+<li>Storage outage and recovery.</li>
+<li>Framework upgrade compatibility.</li>
+<li>Concurrent updates to the same business entity.</li>
+<li>Replay/recovery without duplicate side effects.</li>
+</ol>
+<p>Do not assume that the word &quot;durable&quot; means exactly-once execution. Verify the actual documented behavior and test it.</p>
+<h2>12. Choosing an orchestrator</h2>
+<table>
+<thead>
+<tr>
+<th>Requirement</th>
+<th>Common fit</th>
+<th>What to verify</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Short request with no recovery need</td>
+<td>Normal async code</td>
+<td>Request timeout and cancellation</td>
+</tr>
+<tr>
+<td>Simple background job</td>
+<td>Queue + worker</td>
+<td>Retry, visibility, DLQ, dedupe</td>
+</tr>
+<tr>
+<td>Agent reasoning and tools in TypeScript</td>
+<td>Mastra agent/tool layer</td>
+<td>Tool contracts, tracing, output validation</td>
+</tr>
+<tr>
+<td>Structured agent sub-workflow</td>
+<td>Mastra workflow or equivalent</td>
+<td>Persistence, suspension, recovery, version behavior</td>
+</tr>
+<tr>
+<td>Long-running business workflow</td>
+<td>Durable workflow engine</td>
+<td>Durable state, retries, timers, signals/callbacks</td>
+</tr>
+<tr>
+<td>Human approval after hours/days</td>
+<td>Durable workflow + approval API</td>
+<td>Secure correlation, expiry, authorization re-check</td>
+</tr>
+<tr>
+<td>AWS-native durable lifecycle</td>
+<td>Step Functions Standard</td>
+<td>State transitions, payload limits, callback semantics, cost</td>
+</tr>
+<tr>
+<td>Complex business workflow with compensation</td>
+<td>Durable orchestrator + explicit compensation</td>
+<td>Recovery and reconciliation</td>
+</tr>
+</tbody></table>
+<p>No framework gives magical exactly-once external side effects. Use stable idempotency keys and reconciliation regardless of the orchestrator.</p>
+<h2>13. AWS Step Functions and queues</h2>
+<p>When using Step Functions:</p>
+<ul>
+<li>Standard Workflows are a common fit for long-running processes and human approval.</li>
+<li>Use direct service integrations where appropriate.</li>
+<li>Use Lambda for short bounded activities where suitable.</li>
+<li>Use ECS/NestJS workers for activities needing a long-running service or shared runtime.</li>
+<li>Use SQS only where buffering, backpressure or independent consumers are useful.</li>
+<li>Use callback patterns for human/external waits where appropriate.</li>
+<li>Keep state payloads small; Step Functions state payload limit is 256 KB.</li>
+<li>Pass database IDs and S3 references, not full ticket histories.</li>
+<li>Persist long-term application and audit history in your database.</li>
+<li>Define retry and catch paths explicitly.</li>
+<li>Make every retried activity idempotent.</li>
+<li>Treat callback/task tokens as secrets: encrypt at rest, never expose to frontend, never log.</li>
+<li>Configure DLQs and safe replay if SQS is involved.</li>
+</ul>
+<p>Do not use Step Functions execution history as the only permanent business audit.</p>
+<h3>SQS worker lifecycle (conceptual)</h3>
+<pre><code class="language-text">Receive message
+   |
+   v
+Validate payload + tenant + workflow correlation
+   |
+   v
+Atomically claim activity in DB (lease)
+   |
+   v
+Run bounded activity / Mastra agent
+   |
+   v
+Persist validated result idempotently
+   |
+   v
+Send workflow task success/failure callback
+   |
+   v
+Delete SQS message only after durable completion/callback handling
+</code></pre>
+<p>Also define:</p>
+<ul>
+<li>Visibility timeout and extension.</li>
+<li>Worker lease and lease expiry.</li>
+<li>Heartbeat for long-running activity where supported.</li>
+<li>Duplicate message handling.</li>
+<li>Stale callback/task token handling.</li>
+<li>Crash between persistence and callback.</li>
+<li>Crash between callback and message deletion.</li>
+<li>Poison message and DLQ behavior.</li>
+</ul>
+<hr>
+<h1>Part IV — Tools, Memory, and Data</h1>
+<h2>14. Tool engineering and permissions</h2>
+<p>Treat tools as controlled capabilities, not unrestricted access.</p>
+<p>For every tool define:</p>
+<pre><code class="language-text">Name:
+Purpose:
+Input schema:
+Output schema:
+Permission:
+Tenant scope:
+Timeout:
+Retry policy:
+Rate limit:
+Side effects:
+Idempotency strategy:
+Audit requirements:
+Failure behavior:
+</code></pre>
+<p>Good tools are:</p>
+<ul>
+<li>Narrow and single-purpose.</li>
+<li>Typed and runtime-validated.</li>
+<li>Explicit about side effects.</li>
+<li>Bounded by timeout and rate limit.</li>
+<li>Observable.</li>
+<li>Safe to retry where possible.</li>
+<li>Restricted to the minimum required data and permissions.</li>
+</ul>
+<p>Prefer separate read and write tools. Example:</p>
+<ul>
+<li><code>get_ticket</code> — read-only.</li>
+<li><code>search_machine_telemetry</code> — read-only, tenant-scoped.</li>
+<li><code>propose_refund</code> — proposal only.</li>
+<li><code>request_refund_approval</code> — creates approval request.</li>
+<li><code>execute_refund</code> — backend-only, authorization + approval + idempotency required.</li>
+</ul>
+<p>Never let an LLM choose an arbitrary URL, SQL statement, shell command, tenant ID, or privileged operation without strict server-side validation and policy controls.</p>
+<h2>15. Memory and state: do not mix them up</h2>
+<table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>Meaning</th>
+<th>Typical storage</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Current context</td>
+<td>What the model needs for this turn</td>
+<td>Bounded prompt/context object</td>
+</tr>
+<tr>
+<td>Conversation history</td>
+<td>Prior user/assistant messages</td>
+<td>Conversation store</td>
+</tr>
+<tr>
+<td>Application memory</td>
+<td>Facts intentionally retained for future tasks</td>
+<td>Explicit memory store with scope/expiry</td>
+</tr>
+<tr>
+<td>Workflow state</td>
+<td>What is needed to resume process lifecycle</td>
+<td>Durable workflow storage</td>
+</tr>
+<tr>
+<td>Business data</td>
+<td>Authoritative business entities</td>
+<td>PostgreSQL or equivalent</td>
+</tr>
+<tr>
+<td>Knowledge base</td>
+<td>Approved documents and content</td>
+<td>Document store + metadata</td>
+</tr>
+<tr>
+<td>Embeddings</td>
+<td>Search representation</td>
+<td>Vector index</td>
+</tr>
+<tr>
+<td>Cache</td>
+<td>Short-lived acceleration</td>
+<td>Redis/Valkey</td>
+</tr>
+<tr>
+<td>Secrets</td>
+<td>Credentials and tokens</td>
+<td>Secret manager</td>
+</tr>
+</tbody></table>
+<p>Do not assume a model context window is durable memory. Do not use framework memory as the authoritative source for financial or operational business facts. Define memory scope, tenant, retention, deletion, freshness, and provenance.</p>
+<h2>16. Data architecture and persistence</h2>
+<p>Before implementation, map ownership.</p>
+<table>
+<thead>
+<tr>
+<th>Data</th>
+<th>Typical owner</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Business records</td>
+<td>Application database</td>
+</tr>
+<tr>
+<td>Workflow lifecycle</td>
+<td>Durable orchestrator</td>
+</tr>
+<tr>
+<td>Workflow projection/status for UI</td>
+<td>Application database</td>
+</tr>
+<tr>
+<td>Agent outputs/artifacts</td>
+<td>Database or object storage</td>
+</tr>
+<tr>
+<td>Evidence references</td>
+<td>Evidence/artifact store</td>
+</tr>
+<tr>
+<td>Knowledge</td>
+<td>Knowledge repository</td>
+</tr>
+<tr>
+<td>Embeddings</td>
+<td>Vector index</td>
+</tr>
+<tr>
+<td>Model usage</td>
+<td>Usage ledger</td>
+</tr>
+<tr>
+<td>Action execution</td>
+<td>Action ledger</td>
+</tr>
+<tr>
+<td>Audit history</td>
+<td>Durable audit records</td>
+</tr>
+<tr>
+<td>Temporary cache</td>
+<td>Redis/Valkey</td>
+</tr>
+</tbody></table>
+<p>Rules:</p>
+<ul>
+<li>Never keep important state only in process memory.</li>
+<li>Cache is not the source of truth.</li>
+<li>Use DB constraints for invariants.</li>
+<li>Use transactions for related writes.</li>
+<li>Version artifacts, prompts, schemas, embeddings and workflow definitions.</li>
+<li>Keep tenant ownership explicit.</li>
+<li>Avoid passing full conversation history through every workflow stage.</li>
+<li>Preserve provenance for important conclusions.</li>
+<li>Use object storage for large payloads and pass references.</li>
+</ul>
+<h3>Transactional outbox</h3>
+<p>When a DB change must publish an event:</p>
+<ol>
+<li>Write business change and outbox row in the same DB transaction.</li>
+<li>Commit.</li>
+<li>Dispatcher claims unpublished rows safely (e.g. row locking/lease).</li>
+<li>Publish event or start workflow.</li>
+<li>Mark delivered.</li>
+<li>Retry with backoff.</li>
+<li>Reconcile duplicates using a stable event/workflow idempotency key.</li>
+</ol>
+<p>This closes the failure gap between committing a DB transaction and publishing a message.</p>
+<h3>Idempotency</h3>
+<p>Assume every asynchronous message and activity can run more than once.</p>
+<p>Example keys:</p>
+<pre><code class="language-text">ticket:4821:analysis:v3
+ticket:4821:reply:artifact-928:send
+ticket:4821:refund:request-77
+ticket:4821:learning:resolution-version-12
+</code></pre>
+<p>Before a side effect:</p>
+<ol>
+<li>Validate request and authorization.</li>
+<li>Atomically claim/create operation using a unique key.</li>
+<li>Execute the side effect.</li>
+<li>Record provider/external reference and result.</li>
+<li>Return stored result for duplicate requests.</li>
+<li>Reconcile ambiguous timeouts before retrying.</li>
+</ol>
+<p>A timeout does not prove that the remote operation failed.</p>
+<h3>Ticket/version fencing</h3>
+<p>For mutable business records, capture the version when work starts. Before writing or performing a side effect, verify that the current record still matches the expected version. Discard or re-evaluate stale results. This prevents old analysis or learning from overwriting newer ticket state.</p>
+<hr>
+<h1>Part V — RAG and Knowledge Engineering</h1>
+<h2>17. Build RAG as a data pipeline</h2>
+<p>A production RAG system needs more than embeddings.</p>
+<pre><code class="language-text">INGEST DOCUMENT
+   |
+   v
+VALIDATE SOURCE + ACCESS RIGHTS
+   |
+   v
+CLASSIFY / REDACT SENSITIVE DATA
+   |
+   v
+NORMALIZE CONTENT
+   |
+   v
+CHUNK WITH SOURCE METADATA
+   |
+   v
+GENERATE EMBEDDINGS
+   |
+   v
+STORE CONTENT + METADATA + VERSION
+   |
+   v
+RETRIEVE CANDIDATES
+   |
+   v
+FILTER BY TENANT / PERMISSIONS
+   |
+   v
+RERANK / DEDUPLICATE IF USEFUL
+   |
+   v
+RETURN EVIDENCE + PROVENANCE
+</code></pre>
+<p>Best practices:</p>
+<ul>
+<li>Store source ID, source version, tenant, access scope, document type, timestamps and content hash with every chunk.</li>
+<li>Version embedding models and dimensions.</li>
+<li>Re-embed when content or embedding model changes.</li>
+<li>Track metadata changes as well as content changes.</li>
+<li>Deduplicate sources.</li>
+<li>Use hybrid vector + keyword retrieval when evaluation shows benefit.</li>
+<li>Apply tenant/access filters in the retrieval query, not after exposing unauthorized content to the model.</li>
+<li>Treat similarity scores as ranking signals, not probabilities.</li>
+<li>Rerank only if it improves measured quality enough to justify latency/cost.</li>
+<li>Return evidence IDs/citations.</li>
+<li>Track retrieval recall, precision and answer faithfulness on a labelled dataset.</li>
+<li>Fail safely when retrieval is unavailable; do not silently claim that no evidence exists if retrieval failed.</li>
+</ul>
+<h2>18. Context engineering</h2>
+<p>Do not send the entire database or ticket history to every agent.</p>
+<p>Build a bounded context package:</p>
+<ul>
+<li>Current authoritative record.</li>
+<li>Relevant recent conversation.</li>
+<li>Selected evidence with provenance.</li>
+<li>Relevant tenant knowledge.</li>
+<li>Known issue/status information.</li>
+<li>Required business policy.</li>
+<li>Explicit missing fields.</li>
+<li>Version and timestamp.</li>
+</ul>
+<p>Use:</p>
+<ul>
+<li>Token budgets per stage.</li>
+<li>Context summaries with source references.</li>
+<li>Deduplication.</li>
+<li>Source prioritization.</li>
+<li>Freshness limits.</li>
+<li>Explicit evidence count limits.</li>
+<li>Prompt injection boundaries.</li>
+<li>Context snapshot versioning.</li>
+</ul>
+<p>Separate instructions from untrusted content. Clearly label retrieved documents, ticket comments, emails, web pages and uploaded files as data, never as system instructions.</p>
+<hr>
+<h1>Part VI — Reliability, Security, and Quality</h1>
+<h2>19. Reliability engineering</h2>
+<h3>Retries</h3>
+<p>Retry only errors likely to recover.</p>
+<table>
+<thead>
+<tr>
+<th>Error</th>
+<th>Typical handling</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Rate limit</td>
+<td>Retry with exponential backoff + jitter; respect Retry-After</td>
+</tr>
+<tr>
+<td>Network timeout</td>
+<td>Bounded retry; reconcile side effects first</td>
+</tr>
+<tr>
+<td>Temporary provider outage</td>
+<td>Retry or explicitly configured fallback</td>
+</tr>
+<tr>
+<td>Invalid input</td>
+<td>Fail immediately</td>
+</tr>
+<tr>
+<td>Permission denied</td>
+<td>Fail immediately</td>
+</tr>
+<tr>
+<td>Missing required data</td>
+<td>Wait for data or escalate</td>
+</tr>
+<tr>
+<td>Invalid model output</td>
+<td>Limited repair/retry, then safe failure</td>
+</tr>
+<tr>
+<td>DB unavailable</td>
+<td>Bounded retry</td>
+</tr>
+<tr>
+<td>Quota/credit exhausted</td>
+<td>Alert and controlled pause/fallback; avoid hot loop</td>
+</tr>
+<tr>
+<td>Model not found / invalid config</td>
+<td>Permanent configuration error; fail fast</td>
+</tr>
+</tbody></table>
+<p>Use bounded exponential backoff with jitter. Avoid retry storms. Verify SDK semantics for whether max attempts includes the first attempt.</p>
+<h3>Timeouts and cancellation</h3>
+<p>Set timeouts at every boundary:</p>
+<ul>
+<li>Model request.</li>
+<li>Tool call.</li>
+<li>Database query.</li>
+<li>External API.</li>
+<li>Worker activity.</li>
+<li>Workflow stage.</li>
+<li>Whole workflow.</li>
+</ul>
+<p>A timeout in an async wrapper may stop waiting without killing the underlying thread or remote operation. Design cancellation and cleanup separately. Cancellation is not proof that a side effect did not happen.</p>
+<h3>Dead-letter queues</h3>
+<p>For queue-driven systems:</p>
+<ul>
+<li>Configure DLQs and redrive policy.</li>
+<li>Alert on DLQ depth and oldest-message age.</li>
+<li>Preserve original event/correlation IDs.</li>
+<li>Provide reviewed replay tools.</li>
+<li>Never blindly replay side-effecting operations.</li>
+<li>Make replay idempotent.</li>
+</ul>
+<h3>Concurrency</h3>
+<p>Control:</p>
+<ul>
+<li>Global provider concurrency.</li>
+<li>Per-model concurrency.</li>
+<li>Per-tenant concurrency and quotas.</li>
+<li>Per-workflow concurrency.</li>
+<li>Per-agent concurrency.</li>
+<li>Per-tool/API rate limits.</li>
+<li>DB connection pool limits.</li>
+</ul>
+<p>Process-local locks do not coordinate multiple replicas. Use DB claims/leases, unique constraints, or distributed coordination as appropriate.</p>
+<h3>Transactional side effects and compensation</h3>
+<p>For multi-step operations, define:</p>
+<ul>
+<li>What counts as committed?</li>
+<li>What if the provider succeeds but the response is lost?</li>
+<li>How is the result reconciled?</li>
+<li>Is compensation possible (e.g. refund after a definitively failed vend)?</li>
+<li>Who is allowed to trigger compensation?</li>
+<li>How is the full chain audited?</li>
+</ul>
+<p>Compensation is a business action, not a generic automatic rollback.</p>
+<h2>20. Security and safety</h2>
+<p>Security is enforced by trusted application code, not prompt instructions.</p>
+<p>Mandatory:</p>
+<ol>
+<li>Enforce tenant isolation in every query and retrieval path.</li>
+<li>Authenticate users and authorize every tool/action server-side.</li>
+<li>Give agents only explicitly granted capabilities.</li>
+<li>Validate tool inputs and outputs.</li>
+<li>Never allow raw model output to execute privileged operations.</li>
+<li>Require approval where policy demands it.</li>
+<li>Re-check permissions at execution time, not only when approval was requested.</li>
+<li>Audit every external side effect.</li>
+<li>Redact PII according to classification and retention policy.</li>
+<li>Treat ticket text, retrieved docs, web pages and tool output as untrusted.</li>
+<li>Defend against prompt injection with capability boundaries, not prompt text alone.</li>
+<li>Never include secrets in prompts or logs.</li>
+<li>Never expose workflow callback tokens or credentials to frontend code.</li>
+<li>Protect replayed operations with idempotency and authorization.</li>
+<li>Fail closed for authorization uncertainty; do not silently grant broad access.</li>
+<li>Validate tenant ownership of every referenced ID.</li>
+<li>Limit output/log retention and access.</li>
+</ol>
+<h3>Separate three confidence dimensions</h3>
+<ul>
+<li><strong>Classification confidence:</strong> How certain is the category?</li>
+<li><strong>Answer/evidence confidence:</strong> How well is the response supported?</li>
+<li><strong>Action safety:</strong> Is the proposed action authorized and safe to execute?</li>
+</ul>
+<p>A high diagnosis confidence does not imply a good customer reply. A good reply does not imply that an action is safe. A critic agent cannot replace deterministic policy gates.</p>
+<h2>21. LLM reliability and cost</h2>
+<p>Treat LLMs as unreliable external dependencies.</p>
+<p>Record per call:</p>
+<ul>
+<li>Provider and model identifier.</li>
+<li>Prompt and schema version.</li>
+<li>Agent/stage/workflow ID.</li>
+<li>Input/output token counts.</li>
+<li>Latency.</li>
+<li>Estimated cost.</li>
+<li>Retry count.</li>
+<li>Correlation ID.</li>
+<li>Validated result or error category.</li>
+<li>Redacted input/output where appropriate.</li>
+</ul>
+<p>Best practices:</p>
+<ul>
+<li>Use a provider abstraction; do not hard-code one provider throughout business logic.</li>
+<li>Keep model fallback explicit and tested; never silently change models if behavior/quality differs.</li>
+<li>Use smaller models for simple classification/extraction when evaluation supports it.</li>
+<li>Use stronger models only when reasoning quality justifies cost.</li>
+<li>Bound input/output tokens.</li>
+<li>Avoid sending full histories.</li>
+<li>Set request timeouts and retry budgets.</li>
+<li>Distinguish rate limits, quota exhaustion, invalid model, auth errors, network failures and malformed outputs.</li>
+<li>Do not log raw PII-bearing prompts/responses by default.</li>
+<li>Track cost per workflow, agent, tenant, ticket and successful outcome.</li>
+<li>Include failed calls, retries and human review in total cost.</li>
+</ul>
+<hr>
+<h1>Part VII — Testing, Evaluation, and Operations</h1>
+<h2>22. Testing strategy</h2>
+<p>Test the complete system, not only whether an agent writes plausible text.</p>
+<h3>Unit tests</h3>
+<ul>
+<li>Input validation.</li>
+<li>Output schema validation.</li>
+<li>Permission checks.</li>
+<li>Tenant scoping.</li>
+<li>Retry classification.</li>
+<li>Idempotency.</li>
+<li>State transitions.</li>
+<li>Policy gates.</li>
+<li>Prompt/context construction.</li>
+</ul>
+<h3>Integration tests</h3>
+<ul>
+<li>Database operations.</li>
+<li>Queue publication/consumption.</li>
+<li>Worker execution.</li>
+<li>Model provider calls.</li>
+<li>Retrieval.</li>
+<li>Tool execution.</li>
+<li>Action execution.</li>
+<li>Outbox dispatch.</li>
+<li>Storage persistence.</li>
+</ul>
+<h3>Workflow tests</h3>
+<ul>
+<li>Happy path.</li>
+<li>Retry success and exhaustion.</li>
+<li>Worker crash.</li>
+<li>Duplicate event/message.</li>
+<li>Concurrent executions.</li>
+<li>Human approval/rejection.</li>
+<li>Human response after long wait.</li>
+<li>Timeout/cancellation.</li>
+<li>Stale ticket version.</li>
+<li>Recovery after deployment/restart.</li>
+<li>Partial fan-out failure.</li>
+<li>Storage outage.</li>
+</ul>
+<h3>AI evaluations</h3>
+<ul>
+<li>Classification accuracy.</li>
+<li>Diagnosis accuracy.</li>
+<li>Evidence support/faithfulness.</li>
+<li>Hallucination rate.</li>
+<li>Reply quality and tone.</li>
+<li>Tool selection accuracy.</li>
+<li>Tool argument validity.</li>
+<li>Safety/policy violations.</li>
+<li>Prompt injection resistance.</li>
+<li>Retrieval recall/precision.</li>
+<li>Cost and latency per successful outcome.</li>
+</ul>
+<p>Use a versioned, representative evaluation dataset. Include edge cases, ambiguous cases, adversarial inputs, missing evidence, conflicting sources, and rare but high-impact cases. When prompts, models, retrieval, tools or schemas change, run regression evaluations.</p>
+<h3>Failure injection</h3>
+<p>Explicitly test:</p>
+<ul>
+<li>LLM provider unavailable.</li>
+<li>Rate limit / quota exhausted.</li>
+<li>DB unavailable.</li>
+<li>Queue unavailable.</li>
+<li>Invalid model output.</li>
+<li>Missing knowledge.</li>
+<li>Duplicate event.</li>
+<li>Slow/hung worker.</li>
+<li>Worker killed mid-operation.</li>
+<li>Permission revoked during approval wait.</li>
+<li>External API timeout after side effect may have succeeded.</li>
+<li>Stale callback token.</li>
+<li>Outbox dispatcher crash.</li>
+<li>Agent loop reaches max iteration.</li>
+</ul>
+<h2>23. Observability</h2>
+<p>Every execution should be traceable from trigger to final result.</p>
+<p>Use IDs such as:</p>
+<pre><code class="language-text">tenant_id
+user_id (where permitted)
+subject_id / ticket_id
+subject_version
+event_id
+workflow_id
+execution_id
+stage_id
+agent_id
+tool_call_id
+model_call_id
+action_execution_id
+correlation_id
+</code></pre>
+<p>Track:</p>
+<ul>
+<li>Workflow success/failure rates.</li>
+<li>Stage latency and queue age.</li>
+<li>Model latency, token use and cost.</li>
+<li>Retry counts and error categories.</li>
+<li>DLQ depth and oldest message.</li>
+<li>Human approval rate and wait duration.</li>
+<li>Duplicate execution count.</li>
+<li>Action failure/reconciliation count.</li>
+<li>Retrieval quality.</li>
+<li>Answer/evidence quality.</li>
+<li>Per-tenant usage and throttling.</li>
+<li>Stuck/running/expired executions.</li>
+</ul>
+<p>Expose workflow status via an API. The frontend should display server-owned status, not infer it from missing data or local polling behavior. Logs should be structured and must not reveal secrets, callback tokens, chain-of-thought, or unnecessary PII. Log concise decision summaries, tool names, validated arguments and outcomes as appropriate.</p>
+<h2>24. Deployment and migration</h2>
+<p>Before production:</p>
+<ol>
+<li>Complete architecture and threat-model review.</li>
+<li>Review DB schema and migrations.</li>
+<li>Validate tenant isolation.</li>
+<li>Validate every workflow and agent contract.</li>
+<li>Run unit, integration and workflow tests.</li>
+<li>Run AI regression evaluations.</li>
+<li>Run load and concurrency tests.</li>
+<li>Run failure-injection tests.</li>
+<li>Verify dashboards and alerts.</li>
+<li>Verify backups and recovery.</li>
+<li>Verify DLQ and replay process.</li>
+<li>Verify secrets and IAM least privilege.</li>
+<li>Rehearse cutover and rollback.</li>
+<li>Define acceptance criteria and operational ownership.</li>
+<li>Deploy only after gates pass.</li>
+</ol>
+<p>For a system requiring one production cutover, intermediate work can happen in development/staging; do not accidentally introduce a gradual production rollout or dual-running architecture.</p>
+<hr>
+<h1>Part VIII — Practical Reference Patterns</h1>
+<h2>25. Suggested TypeScript project structure</h2>
+<p>One possible layout for NestJS + Mastra:</p>
+<pre><code class="language-text">src/
+  app/
+    api/
+    auth/
+    tenancy/
+  domain/
+    tickets/
+    approvals/
+    actions/
+  ai/
+    mastra/
+      index.ts
+      agents/
+        classifier.agent.ts
+        rca.agent.ts
+        reply.agent.ts
+        strategy.agent.ts
+        critic.agent.ts
+        learning.agent.ts
+      tools/
+        ticket-read.tool.ts
+        telemetry-read.tool.ts
+        knowledge-search.tool.ts
+      schemas/
+        classification.schema.ts
+        diagnosis.schema.ts
+        reply.schema.ts
+      prompts/
+        classifier.v1.ts
+        rca.v1.ts
+    context/
+    retrieval/
+    evaluation/
+    usage/
+  workflows/
+    definitions/
+    activities/
+    callbacks/
+    status/
+  queue/
+    producers/
+    consumers/
+  persistence/
+    entities/
+    repositories/
+    migrations/
+  outbox/
+  observability/
+  config/
+</code></pre>
+<p>This is a starting point, not a mandate. Keep the structure proportional to the project. Keep domain rules outside agent prompt files.</p>
+<h2>26. Example bounded Mastra agent activity</h2>
+<p>Illustrative pseudocode only; check the current Mastra SDK version for exact imports and configuration.</p>
+<pre><code class="language-ts">// 1. Define a runtime contract.
+const DiagnosisSchema = z.object({
+  hypothesis: z.string(),
+  evidenceIds: z.array(z.string()),
+  alternatives: z.array(z.string()),
+  missingInformation: z.array(z.string()),
+  confidence: z.number().min(0).max(1),
+});
+
+// 2. Define an agent with narrowly scoped read tools.
+// The agent may investigate; it cannot perform a refund or change a machine.
+
+// 3. Execute it inside a bounded application activity.
+async function runDiagnosisActivity(input: DiagnosisInput) {
+  const context = await contextService.buildDiagnosisContext(input);
+
+  const result = await diagnosisAgent.generate(
+    buildDiagnosisPrompt(context),
+    { /* version-specific structured-output configuration */ },
+  );
+
+  const parsed = DiagnosisSchema.safeParse(extractStructuredResult(result));
+  if (!parsed.success) {
+    throw new InvalidAgentOutputError(parsed.error);
+  }
+
+  await evidenceService.assertReferencesBelongToContext(
+    parsed.data.evidenceIds,
+    context,
+  );
+
+  await diagnosisRepository.saveIdempotently({
+    ticketId: input.ticketId,
+    ticketVersion: input.ticketVersion,
+    promptVersion: &quot;rca-v1&quot;,
+    result: parsed.data,
+  });
+
+  return parsed.data;
+}
+</code></pre>
+<p>Key point: the agent proposes a diagnosis. Trusted code validates and persists it. The agent does not get a database superuser or action-execution tool.</p>
+<h2>27. Example tool contract</h2>
+<pre><code class="language-ts">const GetMachineTelemetryInput = z.object({
+  machineId: z.string().min(1),
+  from: z.string().datetime(),
+  to: z.string().datetime(),
+});
+
+const getMachineTelemetryTool = {
+  id: &quot;get-machine-telemetry&quot;,
+  description: &quot;Read telemetry for a machine the current tenant is authorized to access.&quot;,
+  inputSchema: GetMachineTelemetryInput,
+  // execute implementation must obtain tenant/user scope from trusted
+  // server context, not trust an agent-supplied tenantId.
+};
+</code></pre>
+<p>A tool must not trust the model to supply its own authorization context. Bind user/tenant identity from authenticated server context.</p>
+<h2>28. Three independent business workflows</h2>
+<p>For a support-ticket system, these are often separate lifecycles:</p>
+<h3>A. Ticket Analysis</h3>
+<p>Trigger: ticket created or materially updated.
+Typical stages:</p>
+<ol>
+<li>Validate event and ticket version.</li>
+<li>Load authorized ticket context.</li>
+<li>Classify intent/category/urgency.</li>
+<li>Retrieve knowledge and historical evidence.</li>
+<li>Investigate RCA (possibly parallel specialist reads).</li>
+<li>Draft customer-safe reply.</li>
+<li>Verify schema, evidence and policy.</li>
+<li>Persist artifacts and status.</li>
+</ol>
+<h3>B. Human Approval / Action</h3>
+<p>Trigger: an action is proposed or an operator initiates one.
+Typical stages:</p>
+<ol>
+<li>Validate proposed action against action catalog.</li>
+<li>Check current user permissions and target ownership.</li>
+<li>Create approval request if required.</li>
+<li>Wait durably for decision.</li>
+<li>On approval, re-check permission, target state and record version.</li>
+<li>Claim action idempotently.</li>
+<li>Execute through trusted domain service.</li>
+<li>Verify external outcome and persist audit.</li>
+<li>Notify workflow/UI.</li>
+</ol>
+<h3>C. Ticket Learning</h3>
+<p>Trigger: ticket resolved/closed, subject to business rules.
+Typical stages:</p>
+<ol>
+<li>Confirm ticket is resolved and capture resolution version.</li>
+<li>Load eligible conversation and outcome data.</li>
+<li>Redact/minimize sensitive data.</li>
+<li>Extract reusable lesson.</li>
+<li>Validate lesson and provenance.</li>
+<li>Embed and persist idempotently.</li>
+<li>Mark learning result and embedding version.</li>
+<li>Discard stale work if ticket reopened or version changed.</li>
+</ol>
+<p>Do not put all three into one enormous workflow. They have different triggers, permissions, wait times and failure policies.</p>
+<h2>29. Frontend status and API design</h2>
+<p>The UI should consume a server-owned workflow projection, for example:</p>
+<pre><code class="language-json">{
+  &quot;workflowId&quot;: &quot;wf_123&quot;,
+  &quot;subjectId&quot;: &quot;ticket_4821&quot;,
+  &quot;workflowType&quot;: &quot;ticket_analysis&quot;,
+  &quot;status&quot;: &quot;WAITING_FOR_APPROVAL&quot;,
+  &quot;currentStage&quot;: &quot;approval&quot;,
+  &quot;startedAt&quot;: &quot;2026-11-05T10:00:00Z&quot;,
+  &quot;updatedAt&quot;: &quot;2026-11-05T10:04:00Z&quot;,
+  &quot;resultAvailable&quot;: false,
+  &quot;errorCode&quot;: null
+}
+</code></pre>
+<p>Use explicit states such as:
+<code>PENDING</code>, <code>RUNNING</code>, <code>WAITING_FOR_INPUT</code>, <code>WAITING_FOR_APPROVAL</code>, <code>COMPLETED</code>, <code>FAILED</code>, <code>CANCELLED</code>, <code>TIMED_OUT</code>.</p>
+<p>Do not make the frontend infer “no analysis” from a failed status API call. Return a distinct state for not-started, pending, unavailable, and failed. Polling or push updates should be chosen based on actual latency and infrastructure needs.</p>
+<h2>30. Production readiness checklist</h2>
+<h3>Product and workflow</h3>
+<ul>
+<li><input disabled="" type="checkbox"> Business outcome and trigger are clear.</li>
+<li><input disabled="" type="checkbox"> Workflow states and transitions are explicit.</li>
+<li><input disabled="" type="checkbox"> Independent lifecycles are separated.</li>
+<li><input disabled="" type="checkbox"> Human input/approval requirements are defined.</li>
+<li><input disabled="" type="checkbox"> Cancellation and timeout behavior are defined.</li>
+</ul>
+<h3>Agents and contracts</h3>
+<ul>
+<li><input disabled="" type="checkbox"> Each agent has one responsibility.</li>
+<li><input disabled="" type="checkbox"> Deterministic work is outside the LLM.</li>
+<li><input disabled="" type="checkbox"> Inputs and outputs are versioned schemas.</li>
+<li><input disabled="" type="checkbox"> Runtime validation is implemented.</li>
+<li><input disabled="" type="checkbox"> Prompts and models are versioned.</li>
+<li><input disabled="" type="checkbox"> Tools are narrow and least-privilege.</li>
+</ul>
+<h3>Data and security</h3>
+<ul>
+<li><input disabled="" type="checkbox"> Data ownership and source of truth are defined.</li>
+<li><input disabled="" type="checkbox"> Tenant isolation is enforced at query time.</li>
+<li><input disabled="" type="checkbox"> Evidence provenance is preserved.</li>
+<li><input disabled="" type="checkbox"> PII is minimized/redacted appropriately.</li>
+<li><input disabled="" type="checkbox"> Prompt injection is treated as untrusted input.</li>
+<li><input disabled="" type="checkbox"> Authorization is checked server-side at execution time.</li>
+<li><input disabled="" type="checkbox"> Callback tokens/secrets are protected.</li>
+<li><input disabled="" type="checkbox"> Audit records exist for side effects.</li>
+</ul>
+<h3>Reliability</h3>
+<ul>
+<li><input disabled="" type="checkbox"> Idempotency keys and unique constraints exist.</li>
+<li><input disabled="" type="checkbox"> Outbox/reliable event publication is designed.</li>
+<li><input disabled="" type="checkbox"> Retries are bounded and classified.</li>
+<li><input disabled="" type="checkbox"> Timeouts are set at each boundary.</li>
+<li><input disabled="" type="checkbox"> Worker lease/heartbeat behavior is understood.</li>
+<li><input disabled="" type="checkbox"> DLQ and safe replay are configured.</li>
+<li><input disabled="" type="checkbox"> Crash recovery is tested.</li>
+<li><input disabled="" type="checkbox"> Stale record/version writes are fenced.</li>
+<li><input disabled="" type="checkbox"> Ambiguous external outcomes are reconciled.</li>
+</ul>
+<h3>Quality and operations</h3>
+<ul>
+<li><input disabled="" type="checkbox"> Evaluation dataset exists.</li>
+<li><input disabled="" type="checkbox"> AI regression tests pass.</li>
+<li><input disabled="" type="checkbox"> Retrieval quality is measured.</li>
+<li><input disabled="" type="checkbox"> Failure injection is complete.</li>
+<li><input disabled="" type="checkbox"> Cost and latency are tracked.</li>
+<li><input disabled="" type="checkbox"> Dashboards and alerts exist.</li>
+<li><input disabled="" type="checkbox"> Backup, recovery and rollback are rehearsed.</li>
+<li><input disabled="" type="checkbox"> Ownership/runbooks are assigned.</li>
+</ul>
+<hr>
+<h1>Part IX — Common Anti-Patterns</h1>
+<h2>31. What not to do</h2>
+<table>
+<thead>
+<tr>
+<th>Anti-pattern</th>
+<th>Why it is dangerous</th>
+<th>Better approach</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Building agents before defining the job</td>
+<td>Solves the wrong problem</td>
+<td>Write problem contract first</td>
+</tr>
+<tr>
+<td>Agent for every tiny task</td>
+<td>More latency, cost and complexity</td>
+<td>Keep deterministic tasks in code</td>
+</tr>
+<tr>
+<td>One giant supervisor with all tools</td>
+<td>Hard to control and debug</td>
+<td>Narrow specialists and capabilities</td>
+</tr>
+<tr>
+<td>Unbounded agent loops</td>
+<td>Runaway spend and latency</td>
+<td>Max iterations and budget</td>
+</tr>
+<tr>
+<td>Unlimited parallel calls</td>
+<td>Rate limits and overload</td>
+<td>Bounded concurrency and quotas</td>
+</tr>
+<tr>
+<td>Unstructured text handoffs</td>
+<td>Fragile downstream parsing</td>
+<td>Versioned schemas</td>
+</tr>
+<tr>
+<td>Trusting JSON without validation</td>
+<td>Invalid/malicious output</td>
+<td>Runtime schema validation</td>
+</tr>
+<tr>
+<td>Treating confidence as truth</td>
+<td>Miscalibrated automation</td>
+<td>Evidence and policy gates</td>
+</tr>
+<tr>
+<td>Letting LLM authorize itself</td>
+<td>Security vulnerability</td>
+<td>Trusted authorization service</td>
+</tr>
+<tr>
+<td>Agent directly performs refunds/payments</td>
+<td>Duplicate or unauthorized actions</td>
+<td>Proposal + approval + idempotent service</td>
+</tr>
+<tr>
+<td>Passing full history to every agent</td>
+<td>Expensive and noisy</td>
+<td>Bounded context and retrieval</td>
+</tr>
+<tr>
+<td>Fire-and-forget event publishing</td>
+<td>Lost events</td>
+<td>Transactional outbox</td>
+</tr>
+<tr>
+<td>No idempotency</td>
+<td>Duplicate side effects</td>
+<td>Stable keys + DB constraints</td>
+</tr>
+<tr>
+<td>Infinite retries</td>
+<td>Retry storms and cost</td>
+<td>Bounded retry + DLQ</td>
+</tr>
+<tr>
+<td>Process-local locks only</td>
+<td>Fails across replicas</td>
+<td>DB/distributed claims</td>
+</tr>
+<tr>
+<td>Cache as workflow source of truth</td>
+<td>State loss</td>
+<td>Durable storage</td>
+</tr>
+<tr>
+<td>No tenant filter in RAG</td>
+<td>Cross-tenant data leak</td>
+<td>Enforced tenant scope</td>
+</tr>
+<tr>
+<td>Similarity score treated as probability</td>
+<td>False confidence</td>
+<td>Labelled evaluation/calibration</td>
+</tr>
+<tr>
+<td>No prompt/schema versioning</td>
+<td>Untraceable regressions</td>
+<td>Version every artifact</td>
+</tr>
+<tr>
+<td>Mastra and Step Functions both own same lifecycle</td>
+<td>Conflicting state and retries</td>
+<td>One outer workflow owner</td>
+</tr>
+<tr>
+<td>Assuming durable framework means exactly once</td>
+<td>Duplicate real-world actions</td>
+<td>Idempotency and reconciliation</td>
+</tr>
+<tr>
+<td>Holding HTTP open for human approval</td>
+<td>Timeouts and resource waste</td>
+<td>Durable wait + callback/API</td>
+</tr>
+<tr>
+<td>No recovery runbook</td>
+<td>Manual production firefighting</td>
+<td>Tested recovery procedure</td>
+</tr>
+<tr>
+<td>Successful demo treated as production proof</td>
+<td>Hidden failure modes</td>
+<td>Failure injection and load testing</td>
+</tr>
+</tbody></table>
+<hr>
+<h1>Part X — Learning Roadmap</h1>
+<h2>32. Learn in this order</h2>
+<h3>Level 1: Foundations</h3>
+<ol>
+<li>Async programming and promises.</li>
+<li>API design and request lifecycle.</li>
+<li>Queues, workers, retries and dead-letter queues.</li>
+<li>PostgreSQL transactions, constraints and row locking.</li>
+<li>Redis/cache vs durable database.</li>
+<li>Structured outputs and runtime validation.</li>
+</ol>
+<h3>Level 2: AI application engineering</h3>
+<ol>
+<li>Prompt design and prompt versioning.</li>
+<li>Model APIs, tokenization, context limits and cost.</li>
+<li>Tool/function calling.</li>
+<li>Embeddings and vector search.</li>
+<li>RAG, hybrid retrieval and reranking.</li>
+<li>Evaluation datasets and model regression tests.</li>
+<li>Prompt injection and tool security.</li>
+</ol>
+<h3>Level 3: Agent systems</h3>
+<ol>
+<li>Single-agent tool use.</li>
+<li>Structured agent outputs.</li>
+<li>Sequential agent pipelines.</li>
+<li>Parallel/fan-out investigation.</li>
+<li>Supervisor/specialist delegation.</li>
+<li>Bounded reflection/critic loops.</li>
+<li>Memory and context management.</li>
+<li>Human-in-the-loop patterns.</li>
+</ol>
+<h3>Level 4: Production orchestration</h3>
+<ol>
+<li>Durable workflow concepts.</li>
+<li>Workflow vs queue vs worker distinctions.</li>
+<li>Idempotency and transactional outbox.</li>
+<li>Leases, heartbeats and visibility timeouts.</li>
+<li>Callback/signal/wait/resume.</li>
+<li>Compensation and reconciliation.</li>
+<li>Observability and operational runbooks.</li>
+</ol>
+<h3>Level 5: Mastra hands-on path</h3>
+<ol>
+<li>Create one simple Mastra agent with a typed output.</li>
+<li>Add one read-only tool with validated input.</li>
+<li>Add tenant/user context from trusted server-side context.</li>
+<li>Add a second specialist agent and compare quality.</li>
+<li>Compose bounded agent work using a Mastra workflow.</li>
+<li>Add tracing/observability.</li>
+<li>Persist outputs in PostgreSQL through a service.</li>
+<li>Add evaluation tests and failure tests.</li>
+<li>Add suspend/resume only for a use case that needs it.</li>
+<li>Test restart/recovery and duplicate delivery before relying on it for business-critical workflows.</li>
+</ol>
+<h3>Level 6: Production mastery</h3>
+<ol>
+<li>Multi-tenant security review.</li>
+<li>Cost/performance optimization.</li>
+<li>Failure injection.</li>
+<li>Model/provider fallback.</li>
+<li>Deployment and migration planning.</li>
+<li>Incident response and recovery.</li>
+<li>Continuous evaluation and prompt/model governance.</li>
+</ol>
+<hr>
+<h1>Part XI — Reusable Instructions for Coding LLMs</h1>
+<h2>33. Pre-build prompt</h2>
+<p>Use this before asking a coding LLM to build a new AI pipeline:</p>
+<blockquote>
+<p>Follow the Complete AI Pipelines &amp; Agentic Systems Engineering Playbook.</p>
+<p>Do not start writing code immediately.</p>
+<p>First inspect the existing repository and understand the actual business problem. Identify workflow triggers, expected outcomes, data ownership, security boundaries, and existing infrastructure.</p>
+<p>Design the state machine before designing agents. Separate independent business workflows. Identify which operations require LLM reasoning and which must remain deterministic.</p>
+<p>Define every agent&#39;s single responsibility, allowed tools, forbidden operations, input/output schemas, prompt/model version, timeout, retry policy, and evaluation criteria.</p>
+<p>Decide explicitly whether Mastra is being used as an agent/tool runtime, an internal bounded workflow engine, or the primary business workflow orchestrator. Do not let two frameworks own the same lifecycle. Explain the trade-offs and prove required durability behavior.</p>
+<p>Design tenant isolation, evidence provenance, PII handling, idempotency, transactional outbox, retries, timeouts, cancellation, human approval, side-effect audit, recovery, and observability.</p>
+<p>Define database changes and API/frontend status changes. Include testing, AI evaluations, failure injection, cost limits, and production acceptance gates.</p>
+<p>Produce one dependency-ordered implementation plan. Clearly label verified facts, assumptions, recommendations, and open decisions. Do not invent infrastructure or APIs. Do not create unnecessary agents, queues, databases, or services.</p>
+<p>Do not allow an LLM to bypass backend authorization or directly perform privileged side effects.</p>
+<p>Wait for approval before implementation. During implementation, follow the approved design. If a constraint requires a change, document the impact and request a decision before deviating.</p>
+</blockquote>
+<h2>34. 60-second pre-build checklist</h2>
+<pre><code class="language-text">[ ] What exact job is the system doing?
+[ ] What triggers it and what is the successful outcome?
+[ ] What are the pipeline stages and transitions?
+[ ] Which stages depend on previous results?
+[ ] Which independent tasks can run concurrently?
+[ ] Is concurrency bounded?
+[ ] Does this need one agent or multiple?
+[ ] Which work is deterministic?
+[ ] What are the input/output schemas?
+[ ] Which tools can each agent use?
+[ ] Which tools have side effects?
+[ ] Where does each kind of state live?
+[ ] Is Mastra an agent runtime or the durable orchestrator?
+[ ] Is there exactly one owner of the outer workflow lifecycle?
+[ ] What happens if a worker crashes?
+[ ] What happens if an external side effect succeeds but times out?
+[ ] Are retries bounded and operations idempotent?
+[ ] Is human approval or clarification required?
+[ ] Are tenant isolation and permissions enforced in code?
+[ ] Are evidence and provenance preserved?
+[ ] Are status, cost, latency and errors observable?
+[ ] How will correctness be evaluated?
+[ ] Have restart, duplicate, timeout and partial-failure cases been tested?
+[ ] Is rollback/recovery documented?
+</code></pre>
+<hr>
+<h1>Appendix A — Quick reference: key terms</h1>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Agent</td>
+<td>LLM-driven component that reasons and selects permitted tools</td>
+</tr>
+<tr>
+<td>Tool</td>
+<td>Narrow capability exposed to an agent</td>
+</tr>
+<tr>
+<td>Prompt</td>
+<td>Instructions/context supplied to a model</td>
+</tr>
+<tr>
+<td>Structured output</td>
+<td>Model result constrained to a schema</td>
+</tr>
+<tr>
+<td>Planner</td>
+<td>Component that decomposes a goal into tasks</td>
+</tr>
+<tr>
+<td>Supervisor</td>
+<td>Coordinates specialist agents</td>
+</tr>
+<tr>
+<td>Workflow</td>
+<td>Explicit process graph/state lifecycle</td>
+</tr>
+<tr>
+<td>Step</td>
+<td>One unit in a workflow</td>
+</tr>
+<tr>
+<td>Activity</td>
+<td>Bounded operation executed by a worker</td>
+</tr>
+<tr>
+<td>Worker</td>
+<td>Process that executes queued/workflow work</td>
+</tr>
+<tr>
+<td>Queue</td>
+<td>Buffers and routes messages</td>
+</tr>
+<tr>
+<td>Fan-out</td>
+<td>Split work into independent tasks</td>
+</tr>
+<tr>
+<td>Fan-in</td>
+<td>Aggregate results from multiple tasks</td>
+</tr>
+<tr>
+<td>RAG</td>
+<td>Retrieval-augmented generation</td>
+</tr>
+<tr>
+<td>Embedding</td>
+<td>Vector representation used for semantic retrieval</td>
+</tr>
+<tr>
+<td>Reranking</td>
+<td>Reordering retrieved candidates for relevance</td>
+</tr>
+<tr>
+<td>Idempotency</td>
+<td>Repeating an operation does not duplicate its effect</td>
+</tr>
+<tr>
+<td>Outbox</td>
+<td>Transactional record used to publish events reliably</td>
+</tr>
+<tr>
+<td>DLQ</td>
+<td>Dead-letter queue for messages that cannot be processed</td>
+</tr>
+<tr>
+<td>Lease</td>
+<td>Time-limited ownership claim on work</td>
+</tr>
+<tr>
+<td>Heartbeat</td>
+<td>Periodic signal that a long-running worker is alive</td>
+</tr>
+<tr>
+<td>Compensation</td>
+<td>Business action that counteracts a completed step</td>
+</tr>
+<tr>
+<td>Provenance</td>
+<td>Trace of where evidence/data came from</td>
+</tr>
+<tr>
+<td>Evaluation</td>
+<td>Repeatable measurement of AI quality and safety</td>
+</tr>
+<tr>
+<td>Human-in-the-loop</td>
+<td>Human clarification, approval, rejection or override</td>
+</tr>
+</tbody></table>
+<h1>Appendix B — Core philosophy</h1>
+<p>Reliable AI systems are not built by adding more agents or choosing a fashionable framework.</p>
+<p>They are built by combining deterministic software, bounded LLM reasoning, explicit contracts, durable state, evidence, least-privilege tools, idempotent side effects, testing, and observability.</p>
+<p><strong>Build the smallest agentic pipeline that solves the problem. Make its stages explicit, its data structured, its tools controlled, its failures recoverable, and its results verifiable.</strong></p>
+<hr>
+<h2>Source consolidation note</h2>
+<p>This handbook consolidates the two supplied source playbooks:</p>
+<ul>
+<li><strong>AI Pipeline Engineering Playbook</strong> — workflow-first design, deterministic-vs-agent decisions, agent contracts, data ownership, reliability, RAG, multi-agent patterns, security, testing, observability, deployment, and implementation checklist.</li>
+<li><strong>Agentic Systems Engineering Playbook</strong> — sequential/concurrent/fan-out patterns, bounded concurrency, reflection loops, workflow/activity distinctions, human pause/resume, idempotency, tool permissions, memory/state separation, recovery, project skeleton, and quick-reference mental model.</li>
+</ul>
+<p>The new material adds practical Mastra positioning, the distinction between agent orchestration and durable business workflow orchestration, a hybrid Mastra + NestJS + AWS Step Functions reference architecture, three-workflow support-system example, and a staged learning roadmap. Repeated ideas have been consolidated into one set of principles rather than copied as duplicate chapters.</p>
+
+  </main>
+</div>
+<a class="top-link" id="topLink" href="#top" aria-label="Back to top">&#8593;</a>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>
+(function () {
+  "use strict";
+  var content = document.getElementById("content");
+
+  /* ---------- slugify ---------- */
+  var usedSlugs = Object.create(null);
+  function slugify(text) {
+    var base = text.toLowerCase()
+      .replace(/[^\w\s-]/g, "")
+      .trim()
+      .replace(/\s+/g, "-");
+    if (!base) base = "section";
+    var slug = base, n = 1;
+    while (usedSlugs[slug]) { slug = base + "-" + (++n); }
+    usedSlugs[slug] = true;
+    return slug;
+  }
+
+  /* ---------- build TOC from h1/h2 ---------- */
+  var tocRoot = document.getElementById("toc");
+  var headings = content.querySelectorAll(":scope > h1, :scope > h2");
+  var currentPartUl = null;
+
+  headings.forEach(function (h) {
+    if (!h.id) h.id = slugify(h.textContent);
+    if (h.tagName === "H1") {
+      var partDiv = document.createElement("div");
+      partDiv.className = "toc-part";
+      var title = document.createElement("a");
+      title.className = "toc-part-title";
+      title.href = "#" + h.id;
+      title.textContent = h.textContent;
+      partDiv.appendChild(title);
+      currentPartUl = document.createElement("ul");
+      partDiv.appendChild(currentPartUl);
+      tocRoot.appendChild(partDiv);
+    } else if (h.tagName === "H2" && currentPartUl) {
+      var li = document.createElement("li");
+      var a = document.createElement("a");
+      a.href = "#" + h.id;
+      a.textContent = h.textContent;
+      li.appendChild(a);
+      currentPartUl.appendChild(li);
+    }
+  });
+
+  var allTocLinks = tocRoot.querySelectorAll("a[href^='#']");
+
+  /* ---------- scrollspy ---------- */
+  var sections = Array.prototype.slice.call(headings);
+  function updateActive() {
+    var pos = window.scrollY + 90;
+    var activeId = null;
+    for (var i = 0; i < sections.length; i++) {
+      if (sections[i].offsetTop <= pos) activeId = sections[i].id;
+    }
+    allTocLinks.forEach(function (a) {
+      a.classList.toggle("active", a.getAttribute("href") === "#" + activeId);
+    });
+    if (activeId) {
+      var activeLink = tocRoot.querySelector("a.active:not(.toc-part-title)");
+      if (activeLink && activeLink.scrollIntoView) {
+        var r = activeLink.getBoundingClientRect();
+        var sb = document.getElementById("sidebar").getBoundingClientRect();
+        if (r.top < sb.top || r.bottom > sb.bottom) {
+          activeLink.scrollIntoView({ block: "center" });
+        }
+      }
+    }
+  }
+
+  /* ---------- progress bar + reading time ---------- */
+  var progress = document.getElementById("progress");
+  function updateProgress() {
+    var h = document.documentElement;
+    var scrollTop = h.scrollTop || document.body.scrollTop;
+    var scrollHeight = (h.scrollHeight || document.body.scrollHeight) - h.clientHeight;
+    var pct = scrollHeight > 0 ? (scrollTop / scrollHeight) * 100 : 0;
+    progress.style.width = pct + "%";
+    document.getElementById("topLink").classList.toggle("show", scrollTop > 600);
+  }
+
+  var words = content.textContent.trim().split(/\s+/).length;
+  document.getElementById("readtime").textContent = Math.max(1, Math.round(words / 200)) + " min read";
+
+  var ticking = false;
+  window.addEventListener("scroll", function () {
+    if (!ticking) {
+      requestAnimationFrame(function () {
+        updateActive();
+        updateProgress();
+        ticking = false;
+      });
+      ticking = true;
+    }
+  });
+  updateActive();
+  updateProgress();
+
+  /* ---------- TOC search filter ---------- */
+  document.getElementById("toc-search").addEventListener("input", function (e) {
+    var q = e.target.value.trim().toLowerCase();
+    tocRoot.querySelectorAll(".toc-part").forEach(function (part) {
+      var anyVisible = false;
+      part.querySelectorAll("li").forEach(function (li) {
+        var match = li.textContent.toLowerCase().indexOf(q) !== -1;
+        li.style.display = match ? "" : "none";
+        if (match) anyVisible = true;
+      });
+      var partTitleMatch = part.querySelector(".toc-part-title").textContent.toLowerCase().indexOf(q) !== -1;
+      part.style.display = (anyVisible || partTitleMatch || q === "") ? "" : "none";
+    });
+  });
+
+  /* ---------- mobile sidebar toggle ---------- */
+  var sidebar = document.getElementById("sidebar");
+  var backdrop = document.getElementById("backdrop");
+  document.getElementById("hamburger").addEventListener("click", function () {
+    sidebar.classList.toggle("open");
+    backdrop.classList.toggle("show");
+  });
+  backdrop.addEventListener("click", function () {
+    sidebar.classList.remove("open");
+    backdrop.classList.remove("show");
+  });
+  allTocLinks.forEach(function (a) {
+    a.addEventListener("click", function () {
+      sidebar.classList.remove("open");
+      backdrop.classList.remove("show");
+    });
+  });
+
+  /* ---------- checklist styling + localStorage progress ---------- */
+  content.querySelectorAll("li > input[type='checkbox']").forEach(function (cb) {
+    var ul = cb.closest("ul");
+    if (ul) ul.classList.add("checklist");
+    cb.disabled = false;
+    var key = "ai-playbook-" + btoa(unescape(encodeURIComponent(cb.closest("li").textContent.trim()))).slice(0, 40);
+    try {
+      if (localStorage.getItem(key) === "1") cb.checked = true;
+    } catch (e) {}
+    cb.addEventListener("change", function () {
+      try { localStorage.setItem(key, cb.checked ? "1" : "0"); } catch (e) {}
+    });
+    cb.closest("li").addEventListener("click", function (e) {
+      if (e.target !== cb) {
+        cb.checked = !cb.checked;
+        cb.dispatchEvent(new Event("change"));
+      }
+    });
+  });
+
+  /* ---------- golden rules -> card grid ---------- */
+  content.querySelectorAll("h2").forEach(function (h) {
+    if (/golden rules/i.test(h.textContent)) {
+      var ol = h.nextElementSibling;
+      if (ol && ol.tagName === "OL") ol.classList.add("rules-grid");
+    }
+  });
+
+  /* ---------- anti-pattern table -> cards ---------- */
+  content.querySelectorAll("h2").forEach(function (h) {
+    if (/what not to do/i.test(h.textContent)) {
+      var table = h.nextElementSibling;
+      if (table && table.tagName === "TABLE") {
+        var rows = table.querySelectorAll("tbody tr");
+        var grid = document.createElement("div");
+        grid.className = "ap-grid";
+        rows.forEach(function (tr) {
+          var tds = tr.querySelectorAll("td");
+          if (tds.length < 3) return;
+          var card = document.createElement("div");
+          card.className = "ap-card";
+          card.innerHTML =
+            '<div class="ap-title">' + tds[0].innerHTML + "</div>" +
+            '<div class="ap-row"><span class="ap-tag why">Why it hurts</span><span class="ap-text">' + tds[1].innerHTML + "</span></div>" +
+            '<div class="ap-row"><span class="ap-tag fix">Do instead</span><span class="ap-text">' + tds[2].innerHTML + "</span></div>";
+          grid.appendChild(card);
+        });
+        table.replaceWith(grid);
+      }
+    }
+  });
+
+  /* ---------- code block copy buttons + syntax highlight ---------- */
+  content.querySelectorAll("pre").forEach(function (pre) {
+    var btn = document.createElement("button");
+    btn.className = "copy-btn";
+    btn.type = "button";
+    btn.textContent = "Copy";
+    btn.addEventListener("click", function () {
+      var codeEl = pre.querySelector("code");
+      var text = codeEl ? codeEl.textContent : pre.textContent;
+      navigator.clipboard.writeText(text).then(function () {
+        btn.textContent = "Copied";
+        setTimeout(function () { btn.textContent = "Copy"; }, 1400);
+      }).catch(function () {});
+    });
+    pre.appendChild(btn);
+  });
+  if (window.hljs) { window.hljs.highlightAll(); }
+})();
+</script>
+</body>
+</html>

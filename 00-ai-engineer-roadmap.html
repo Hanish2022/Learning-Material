@@ -1,0 +1,752 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Free Learning Material — AI Engineer Roadmap</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #f7f4ee;
+        --bg-raise: #fffdf9;
+        --surface: #fffdf9;
+        --surface-2: #efe9dd;
+        --ink: #1d1a15;
+        --ink-2: #4c463c;
+        --ink-3: #7d7462;
+        --line: #ddd3c0;
+        --line-soft: #e7dfd0;
+        --accent: #9a3b12;
+        --accent-ink: #7c2d0d;
+        --accent-soft: #f6e3d3;
+        --green: #2f6b3a;
+        --green-soft: #e0ecdc;
+        --amber: #8a5a00;
+        --amber-soft: #f3e7c8;
+        --chip: #efe9dd;
+        --shadow: 0 1px 2px rgba(60, 45, 20, .06), 0 8px 24px -18px rgba(60, 45, 20, .35);
+        --radius: 10px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #14120e;
+          --bg-raise: #1b1813;
+          --surface: #1e1a15;
+          --surface-2: #26211a;
+          --ink: #ece5d8;
+          --ink-2: #c4bba8;
+          --ink-3: #948a76;
+          --line: #3a342a;
+          --line-soft: #2c2820;
+          --accent: #eda26a;
+          --accent-ink: #f2b183;
+          --accent-soft: #3d2a1a;
+          --green: #8fce9c;
+          --green-soft: #22331f;
+          --amber: #e5c26b;
+          --amber-soft: #38300f;
+          --chip: #26211a;
+          --shadow: 0 1px 2px rgba(0,0,0,.4), 0 10px 28px -18px rgba(0,0,0,.8);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "IBM Plex Sans", system-ui, sans-serif;
+        font-size: 16px;
+        line-height: 1.55;
+        -webkit-font-smoothing: antialiased;
+      }
+      a { color: var(--accent-ink); }
+      .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+      /* ---------- header ---------- */
+      header.hero {
+        border-bottom: 1px solid var(--line);
+        background:
+          radial-gradient(640px 300px at 85% -60px, var(--accent-soft), transparent 70%),
+          var(--bg);
+        padding: 44px 0 34px;
+      }
+      .hero h1 {
+        font-family: "IBM Plex Serif", Georgia, serif;
+        font-weight: 700;
+        font-size: clamp(30px, 5.4vw, 46px);
+        line-height: 1.12;
+        letter-spacing: -0.01em;
+        margin: 0 0 14px;
+        max-width: 19em;
+      }
+      .hero h1 em { font-style: italic; color: var(--accent-ink); }
+      .hero .lede {
+        font-size: 17px;
+        color: var(--ink-2);
+        max-width: 62ch;
+        margin: 0 0 22px;
+      }
+      .stats {
+        display: flex; flex-wrap: wrap; gap: 10px 26px;
+        font-family: "IBM Plex Mono", monospace; font-size: 13px;
+        color: var(--ink-2);
+      }
+      .stats strong { color: var(--ink); font-weight: 600; }
+      .howto {
+        margin-top: 24px;
+        display: grid; gap: 10px;
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .howto div {
+        background: var(--bg-raise);
+        border: 1px solid var(--line-soft);
+        border-radius: var(--radius);
+        padding: 12px 14px;
+        font-size: 13.5px; color: var(--ink-2);
+      }
+      .howto b { display: block; color: var(--ink); font-size: 13px; margin-bottom: 2px; }
+      .howto .n { font-family: "IBM Plex Mono", monospace; color: var(--accent-ink); font-weight: 600; }
+
+      /* ---------- filter bar ---------- */
+      .toolbar {
+        position: sticky; top: 0; z-index: 30;
+        background: color-mix(in srgb, var(--bg) 92%, transparent);
+        backdrop-filter: blur(8px);
+        border-bottom: 1px solid var(--line);
+        padding: 12px 0;
+      }
+      .toolbar .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+      .search {
+        flex: 1 1 240px; display: flex; align-items: center; gap: 8px;
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: 999px; padding: 8px 14px;
+      }
+      .search svg { flex: none; color: var(--ink-3); }
+      .search input {
+        border: 0; outline: 0; background: transparent; width: 100%;
+        font: inherit; font-size: 14.5px; color: var(--ink);
+      }
+      .search input::placeholder { color: var(--ink-3); }
+      .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+      .chip-btn {
+        font: inherit; font-size: 13px; font-weight: 500;
+        border: 1px solid var(--line); background: var(--chip); color: var(--ink-2);
+        border-radius: 999px; padding: 6px 12px; cursor: pointer;
+      }
+      .chip-btn[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+      .toggle {
+        display: inline-flex; align-items: center; gap: 8px;
+        font-size: 13.5px; color: var(--ink-2); cursor: pointer; user-select: none;
+      }
+      .toggle input { accent-color: var(--accent); width: 16px; height: 16px; cursor: pointer; }
+      .count-line { font-family: "IBM Plex Mono", monospace; font-size: 12.5px; color: var(--ink-3); margin-top: 8px; }
+
+      /* ---------- topic nav ---------- */
+      nav.topicnav { padding: 20px 0 4px; }
+      nav.topicnav ol {
+        list-style: none; margin: 0; padding: 0;
+        display: flex; flex-wrap: wrap; gap: 6px;
+      }
+      nav.topicnav a {
+        display: inline-flex; align-items: baseline; gap: 7px;
+        text-decoration: none; color: var(--ink-2);
+        border: 1px solid var(--line-soft); background: var(--bg-raise);
+        border-radius: 8px; padding: 6px 11px; font-size: 13px; font-weight: 500;
+      }
+      nav.topicnav a:hover { border-color: var(--accent); color: var(--accent-ink); }
+      nav.topicnav .tn { font-family: "IBM Plex Mono", monospace; font-size: 11.5px; color: var(--accent-ink); font-weight: 600; }
+
+      /* ---------- topic sections ---------- */
+      section.topic { padding: 34px 0 8px; scroll-margin-top: 120px; }
+      .topic-head {
+        display: grid; grid-template-columns: 74px 1fr; gap: 18px;
+        align-items: start; margin-bottom: 6px;
+      }
+      .topic-num {
+        font-family: "IBM Plex Serif", serif; font-weight: 700;
+        font-size: 52px; line-height: .9; color: var(--accent);
+        border-top: 3px solid var(--accent); padding-top: 8px;
+      }
+      .topic-head h2 {
+        font-family: "IBM Plex Serif", serif; font-weight: 600;
+        font-size: clamp(22px, 3.4vw, 29px); line-height: 1.2; margin: 2px 0 6px;
+      }
+      .topic-head .build {
+        font-size: 14px; color: var(--ink-2); margin: 0;
+      }
+      .topic-head .build b { color: var(--ink); }
+      .verdict {
+        display: inline-block; margin-top: 10px;
+        font-size: 12.5px; font-weight: 600;
+        border-radius: 6px; padding: 4px 9px;
+      }
+      .verdict.course { background: var(--green-soft); color: var(--green); }
+      .verdict.combo { background: var(--accent-soft); color: var(--accent-ink); }
+      .verdict.thin { background: var(--amber-soft); color: var(--amber); }
+      .verdict-note { font-size: 13.5px; color: var(--ink-3); margin: 8px 0 0; max-width: 68ch; }
+
+      .cards {
+        display: grid; gap: 14px; margin-top: 18px;
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .card {
+        background: var(--surface); border: 1px solid var(--line-soft);
+        border-radius: var(--radius); box-shadow: var(--shadow);
+        padding: 18px 18px 14px; display: flex; flex-direction: column; gap: 8px;
+      }
+      .card.deep { background: var(--surface-2); box-shadow: none; }
+      .card .meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+      .tag {
+        font-family: "IBM Plex Mono", monospace; font-size: 11px; font-weight: 600;
+        letter-spacing: .04em; text-transform: uppercase;
+        border-radius: 5px; padding: 3px 7px;
+        background: var(--chip); color: var(--ink-2);
+      }
+      .tag.step { background: var(--ink); color: var(--bg); }
+      .tag.cost-free { background: var(--green-soft); color: var(--green); }
+      .tag.cost-run { background: var(--amber-soft); color: var(--amber); }
+      .card h3 { margin: 0; font-size: 17.5px; line-height: 1.3; font-weight: 600; }
+      .card h3 a { color: var(--ink); text-decoration: none; }
+      .card h3 a:hover { color: var(--accent-ink); text-decoration: underline; }
+      .card .by { font-size: 13px; color: var(--ink-3); margin: -4px 0 0; }
+      .card p { margin: 0; font-size: 14px; color: var(--ink-2); }
+      .card p.why { color: var(--ink-2); }
+      .card p.why b, .card p.teaches b { color: var(--ink); font-weight: 600; }
+      .card .caveat {
+        margin-top: auto; padding-top: 8px;
+        border-top: 1px dashed var(--line);
+        font-size: 12.5px; color: var(--ink-3);
+      }
+      .card .open {
+        font-size: 13.5px; font-weight: 600; text-decoration: none;
+        display: inline-flex; align-items: center; gap: 5px; margin-top: 2px;
+      }
+      .topic-note {
+        margin-top: 14px; font-size: 13.5px; color: var(--ink-2);
+        background: var(--accent-soft); border-radius: var(--radius);
+        padding: 12px 14px;
+      }
+      .topic-note b { color: var(--ink); }
+      .hidden { display: none !important; }
+      .noresults {
+        text-align: center; padding: 48px 20px; color: var(--ink-3);
+        font-size: 15px;
+      }
+
+      /* ---------- weak spots ---------- */
+      section.weak { padding: 40px 0 10px; }
+      section.weak h2 {
+        font-family: "IBM Plex Serif", serif; font-size: clamp(22px, 3.4vw, 28px);
+        margin: 0 0 8px;
+      }
+      section.weak .intro { color: var(--ink-2); max-width: 68ch; margin: 0 0 18px; }
+      .weak-list { display: grid; gap: 12px; grid-template-columns: repeat(2, 1fr); }
+      .weak-item {
+        border: 1px solid var(--line-soft); background: var(--bg-raise);
+        border-radius: var(--radius); padding: 16px;
+      }
+      .weak-item h3 { margin: 0 0 6px; font-size: 15.5px; }
+      .weak-item h3 .tn { font-family: "IBM Plex Mono", monospace; color: var(--accent-ink); font-size: 12.5px; margin-right: 6px; }
+      .weak-item p { margin: 0; font-size: 13.5px; color: var(--ink-2); }
+      .weak-item p b { color: var(--ink); }
+
+      footer {
+        margin-top: 44px; border-top: 1px solid var(--line);
+        padding: 22px 0 40px; color: var(--ink-3); font-size: 13px;
+      }
+      footer p { margin: 0 0 6px; max-width: 72ch; }
+
+      @media (max-width: 760px) {
+        .howto { grid-template-columns: 1fr; }
+        .cards { grid-template-columns: 1fr; }
+        .weak-list { grid-template-columns: 1fr; }
+        .topic-head { grid-template-columns: 52px 1fr; gap: 12px; }
+        .topic-num { font-size: 38px; }
+        header.hero { padding: 32px 0 26px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="hero">
+      <div class="wrap">
+        <h1>The best free material for all 12 stages of the <em>AI Engineer roadmap</em></h1>
+        <p class="lede">Every source below was found, opened and checked on 23 Oct 2026: the page exists, it is free to read in full, and it actually teaches the topic. Where reading is free but <em>running</em> the code costs money (API keys, GPU time), the card says so — no surprises later.</p>
+        <div class="stats">
+          <span><strong>46</strong> listings · <strong>45</strong> unique sources</span>
+          <span><strong>12</strong> roadmap topics</span>
+          <span><strong>0</strong> paywalled courses</span>
+          <span>Researched <strong>23 Oct 2026</strong></span>
+        </div>
+        <div class="howto">
+          <div><span class="n">01</span> <b>Follow the order inside each topic</b>Start-here concept first, then the hands-on course or tutorial, then the build-along repo. “Go deeper” cards are optional.</div>
+          <div><span class="n">02</span> <b>Watch the cost badges</b>“Fully free” means free to run too. “Paid to run” means the reading is free but executing needs an API key or GPU — usually cents for the exercises.</div>
+          <div><span class="n">03</span> <b>There is no single course for this roadmap</b>The winning pattern is official docs + one canonical paper + one repo per topic. Only Topics 02 and 10 have a genuine full free course.</div>
+        </div>
+      </div>
+    </header>
+
+    <div class="toolbar">
+      <div class="wrap">
+        <div class="row">
+          <label class="search">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <input id="q" type="search" placeholder="Search sources — try “MCP”, “DPO”, “evals”, “LiteLLM”…" autocomplete="off" />
+          </label>
+          <div class="chips" id="typeChips" role="group" aria-label="Filter by source type"></div>
+          <label class="toggle"><input type="checkbox" id="freeRun" /> Only fully free to run</label>
+        </div>
+        <div class="count-line" id="countLine"></div>
+      </div>
+    </div>
+
+    <nav class="topicnav wrap" aria-label="Topics">
+      <ol id="topicNav"></ol>
+    </nav>
+
+    <main class="wrap" id="topics"></main>
+    <div class="wrap noresults hidden" id="noResults">No sources match that filter. Try clearing the search or picking a different type.</div>
+
+    <section class="weak wrap" id="weak">
+      <h2>Where free material is thin — and the workaround</h2>
+      <p class="intro">Six honest gaps in the free landscape. None of them block the roadmap, but each one needs a specific workaround instead of a course.</p>
+      <div class="weak-list">
+        <div class="weak-item"><h3><span class="tn">12</span>Teardowns &amp; honest benchmarking — weakest topic</h3><p>ADRs, C4 and technical writing each have excellent free sources, but nothing free teaches teardown-style honest benchmarking (p50/p95, cost per request, sample-size discipline) as its own skill. <b>Workaround:</b> reuse Topic 07’s eval methodology (Hamel’s post + τ-bench’s reporting) and Topic 04’s RouteLLM cost/quality tables as the benchmarking style guide; structure the teardown as C4 diagrams + an ADR log.</p></div>
+        <div class="weak-item"><h3><span class="tn">01</span>Token economics — no course exists</h3><p>No free course teaches tokenizers → pricing → budgets as one subject. <b>Workaround:</b> the Anthropic trio in Topic 01 <em>is</em> the course, in order — concept blog, then the pricing page arithmetic, then the caching notebook — plus the Lost in the Middle paper for placement and cut rules.</p></div>
+        <div class="weak-item"><h3><span class="tn">08</span>Agent security — no course, strong docs</h3><p>No free full course exists, and the OWASP Top 10 page alone is just an index. <b>Workaround:</b> study it as a sequence — OWASP Top 10 (vocabulary) → OWASP injection cheat sheet (defences) → Presidio docs (PII tooling) → Willison’s lethal trifecta (design judgement). That covers every roadmap subtopic.</p></div>
+        <div class="weak-item"><h3><span class="tn">04</span>Model routing — paper-led</h3><p>No course; the field is two papers plus one repo. <b>Workaround:</b> RouteLLM paper → RouteLLM repo calibration exercises → FrugalGPT for cascades → LiteLLM routing docs for the production gateway view (shared with Topic 11).</p></div>
+        <div class="weak-item"><h3><span class="tn">11</span>LLM FinOps — docs only</h3><p>No course exists. <b>Workaround:</b> LiteLLM’s routing + budget-fallback docs function as the textbook and Langfuse supplies cost attribution. Expect to learn by configuring a local LiteLLM proxy rather than watching lessons.</p></div>
+        <div class="weak-item"><h3><span class="tn">10</span>The flywheel glue — not the DPO itself</h3><p>DPO training is well covered free; the production loop around it (feedback → preference pairs → eval-gated adapter promotion) is packaged nowhere free. <b>Workaround:</b> assemble it from TRL’s reward-margin metrics in Topic 10 plus the CI gates from Topic 07.</p></div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="wrap">
+        <p>Compiled from a verified research pass on 23 Oct 2026. Every link was opened during research; prices, star counts and page details are as read on that date — provider pricing pages in particular change, so re-check numbers before budgeting real spend.</p>
+        <p>Deliberately excluded: DeepLearning.AI short courses and paid Coursera/Udemy material — for every topic, an official-docs, paper or repo source above is stronger and fully free to read. Freemium tools (Mem0, Letta, Langfuse) are recommended only via their open-source, self-hosted paths.</p>
+      </div>
+    </footer>
+
+    <script>
+      var TOPICS = [
+      {
+        n: "01", title: "Context Engineering & Token Economics",
+        build: "Token-budgeted context assembler",
+        verdict: "combo", verdictLabel: "Docs + build combo is best",
+        verdictNote: "No free full course exists for token economics as a discipline. Anthropic's own engineering and pricing docs are the best material available anywhere, free or paid.",
+        resources: [
+          { step: "Start here · 1", type: "Blog", title: "Effective context engineering for AI agents", by: "Anthropic — Engineering blog",
+            url: "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents",
+            teaches: "Context as a finite resource with diminishing returns (“context rot”), the n² attention budget, why models lose information in long contexts, system-prompt “right altitude”, minimal viable tool sets, few-shot curation, just-in-time retrieval and progressive disclosure instead of pre-loading, compaction/summarisation, structured note-taking, and sub-agent architectures for context isolation.",
+            why: "The canonical primary source on context engineering, from the lab that coined the term. It covers dynamic context assembly, compression and cut rules conceptually better than any course.",
+            cost: "free", caveat: "Fully free to read. Conceptual — pair with sources 2 and 3 for the numbers and the code." },
+          { step: "Then · 2", type: "Docs", title: "Pricing — Claude Platform Docs", by: "Anthropic",
+            url: "https://docs.claude.com/en/docs/about-claude/pricing",
+            teaches: "The actual token math: per-model input vs output prices per million tokens, prompt-caching multipliers (5-minute cache write 1.25× base input, 1-hour write 2×, cache read 0.1×), when caching breaks even, the Batch API 50% discount, long-context pricing tiers, tool-use token overheads — and that newer tokenizers produce ~30% more tokens for the same text, so tokenizer choice changes your bill.",
+            why: "Token economics is provider-specific arithmetic; the official pricing page is the ground truth other blogs copy, and the caching break-even math is exactly the per-section budget skill in the roadmap.",
+            cost: "free", caveat: "Fully free. Prices change — treat the method (multipliers, break-even) as durable and re-check the numbers before budgeting." },
+          { step: "Build · 3", type: "Notebook", title: "Prompt caching through the Claude API", by: "Anthropic — Claude Cookbook",
+            url: "https://platform.claude.com/cookbook/misc-prompt-caching",
+            teaches: "Hands-on implementation: automatic caching vs explicit cache_control breakpoints, multi-turn conversation caching, and reading cache write/read token counts from responses. The page cites >2× latency reduction and up to 90% cost reduction on repetitive workloads.",
+            why: "The official, runnable reference for the single highest-ROI token-economics technique.",
+            cost: "run", caveat: "Free to read; running the notebook needs an Anthropic API key (paid usage — caching experiments cost cents)." },
+          { step: "Go deeper", type: "Paper", deep: true, title: "Lost in the Middle: How Language Models Use Long Contexts", by: "Liu et al. — Stanford / UC Berkeley / Samaya AI",
+            url: "https://ar5iv.labs.arxiv.org/html/2307.03172",
+            teaches: "The empirical U-shaped performance curve (primacy/recency bias) behind “lost in the middle”, multi-document QA and key–value retrieval experiments, and why performance saturates well before retriever recall does.",
+            why: "The evidence base for context cut rules and placement strategy.",
+            cost: "free", caveat: "Free full text (ar5iv HTML rendering of the arXiv paper)." }
+        ]
+      },
+      {
+        n: "02", title: "Durable Agent Orchestration",
+        build: "Crash-proof approval workflow that can wait 3 days",
+        verdict: "course", verdictLabel: "Full free course exists",
+        verdictNote: "LangChain Academy's LangGraph course plus the official persistence docs and a Temporal tutorial cover every subtopic, including Postgres checkpointing and human-in-the-loop.",
+        resources: [
+          { step: "Start here · 1", type: "Course", title: "Introduction to LangGraph — Python", by: "LangChain Academy · 55 lessons, ~6h video",
+            url: "https://academy.langchain.com/courses/intro-to-langgraph",
+            teaches: "Building graphs, routers and agents with memory; state schemas and reducers; trimming/filtering and summarising conversation history; streaming; breakpoints and human feedback (approval gates); dynamic breakpoints; time travel; parallelisation, sub-graphs and map-reduce; short- vs long-term memory with the LangGraph Store; deployment.",
+            why: "The official course from the framework's authors — it is the state-machine/graph + checkpointing + human-in-the-loop curriculum.",
+            cost: "run", caveat: "Free with a free LangChain Academy account. Exercises run against LLM APIs, so small paid API usage applies when executing the code." },
+          { step: "Then · 2", type: "Docs", title: "Persistence — LangGraph docs", by: "LangChain",
+            url: "https://docs.langchain.com/oss/python/langgraph/persistence",
+            teaches: "Checkpointers vs stores; thread-scoped checkpoints enabling human-in-the-loop, time travel and fault tolerance/recovery; PostgresSaver / AsyncPostgresSaver and SqliteSaver for production vs in-memory savers that lose state on restart; thread_id constraints; checkpoint pruning and retention.",
+            why: "The authoritative reference for the roadmap's “LangGraph + Postgres checkpointer” requirement specifically.",
+            cost: "free", caveat: "Fully free docs (page updated 2026-10-08 when read)." },
+          { step: "Build · 3", type: "Tutorial", title: "Building Deep Research Agents with the OpenAI Agents SDK", by: "Temporal — Learn Temporal",
+            url: "https://learn.temporal.io/tutorials/ai/deep-research/",
+            teaches: "The Temporal-style durable-execution half of the topic, in three parts: run a non-durable research agent; rebuild it as a Workflow with a Research Manager holding state and a human-in-the-loop step; run it on a Worker with the OpenAI Agents plugin and prove durability by crashing and resuming.",
+            why: "Temporal is the reference implementation of durable execution (retries, durable timers, replay) — and this is their official agent-specific tutorial, not generic workflow docs.",
+            cost: "run", caveat: "Fully free to read; running it uses the OpenAI Agents SDK (paid API usage) and a local/self-hosted Temporal service (free)." }
+        ]
+      },
+      {
+        n: "03", title: "Tool Use & MCP",
+        build: "Raw MCP server (from scratch, no SDK) for your DB + API",
+        verdict: "combo", verdictLabel: "Docs + build combo is best",
+        verdictNote: "The official MCP site is both the spec-level concept source and the build tutorial. No third-party course beats it.",
+        resources: [
+          { step: "Start here · 1", type: "Docs", title: "What is the Model Context Protocol (MCP)?", by: "Model Context Protocol — modelcontextprotocol.io",
+            url: "https://modelcontextprotocol.io/docs/getting-started/intro",
+            teaches: "MCP as the “USB-C port for AI applications”; the client/host/server architecture; connecting AI apps to data sources, tools and prompts. The docs tree covers the specification itself: JSON-RPC 2.0 message lifecycle, the initialize handshake, tools/resources/prompts primitives, stdio vs Streamable HTTP transports, and security guidance.",
+            why: "This is the specification's home — the only source that can authoritatively teach the lifecycle and transports.",
+            cost: "free", caveat: "Fully free (page updated 2026-10-20 when read)." },
+          { step: "Build · 2", type: "Tutorial", title: "Build an MCP server", by: "Model Context Protocol — modelcontextprotocol.io",
+            url: "https://modelcontextprotocol.io/docs/develop/build-server",
+            teaches: "Building a weather server exposing get_alerts and get_forecast tools; the three server primitives (Resources, Tools, Prompts); implementations in TypeScript (Node 20+) and Python, plus Java/Kotlin/C#/Ruby/Rust/Go tabs; schema-defined tool inputs; the critical stdio rule — never write to stdout, it corrupts the JSON-RPC stream; testing with the MCP Inspector and connecting to a real client.",
+            why: "The official from-scratch server build, with a first-class TypeScript path.",
+            cost: "free", caveat: "Fully free; runs locally with no API key needed for the server itself." },
+          { step: "Study · 3", type: "Repo", title: "modelcontextprotocol/servers", by: "Model Context Protocol org — GitHub · ~91.5k stars when read",
+            url: "https://github.com/modelcontextprotocol/servers",
+            teaches: "The official reference server implementations to read and copy: Everything (protocol feature showcase), Fetch, Filesystem (scoped file access), Git, Memory, Sequential Thinking, Time — plus archived references including a read-only PostgreSQL server with schema inspection, GitHub and SQLite. TypeScript servers run via npx, Python via uvx/pip.",
+            why: "Production-shaped examples of scoped, read-only tool exposure from the protocol's own org.",
+            cost: "free", caveat: "Free and open source. The README itself warns reference servers are educational, not production-hardened — evaluate security yourself, which is itself a roadmap subtopic." }
+        ]
+      },
+      {
+        n: "04", title: "System-One vs System-Two Routing",
+        build: "95/5 triage router — cheap model for ~95%, reasoning model for ~5%",
+        verdict: "combo", verdictLabel: "Paper + repo is the curriculum",
+        verdictNote: "No free course teaches routing and calibration. The RouteLLM paper plus its official repo are the curriculum, with FrugalGPT for cascades.",
+        resources: [
+          { step: "Start here · 1", type: "Paper", title: "RouteLLM: Learning to Route LLMs with Preference Data", by: "Ong et al. — UC Berkeley / Anyscale / Canva",
+            url: "https://arxiv.org/html/2406.18665v1",
+            teaches: "Binary strong/weak model routing; learning a win-prediction router from human preference (Chatbot Arena) data; the cost-threshold α that turns a router score into a typed {route, confidence}-style decision; >2× cost reduction in some settings without quality loss; transfer to new model pairs; and a clear contrast with FrugalGPT-style cascades and ensemble approaches.",
+            why: "The definitive primary source for learned routing and threshold calibration — the two ideas the roadmap names explicitly.",
+            cost: "free", caveat: "Free full text on arXiv." },
+          { step: "Build · 2", type: "Repo", title: "RouteLLM", by: "LMSYS (lm-sys/RouteLLM) — GitHub · ~5.6k stars, Apache-2.0",
+            url: "https://github.com/lm-sys/RouteLLM",
+            teaches: "The build-along: a drop-in OpenAI-client replacement that routes between a strong and a weak model; trained routers (mf recommended, plus sw_ranking, bert, causal_llm); a threshold-calibration CLI (e.g. calibrate so 50% of traffic goes to the strong model); evaluation on MT-Bench/MMLU/GSM8K; claimed up to 85% cost savings at 95% of GPT-4 performance on MT-Bench. Works with any LiteLLM-supported model and local models via Ollama.",
+            why: "The paper's own codebase — calibration is a command, not a concept.",
+            cost: "run", caveat: "Free and open source; evaluating routers calls paid model APIs unless you route between local Ollama models." },
+          { step: "Then · 3", type: "Paper", title: "FrugalGPT: How to Use Large Language Models While Reducing Cost and Improving Performance", by: "Chen, Zaharia & Zou — Stanford",
+            url: "https://arxiv.org/abs/2305.05176",
+            teaches: "The cascade pattern the roadmap pairs with routing: three cost strategies (prompt adaptation, LLM approximation, LLM cascade), where a cheap model answers first and a learned scorer decides whether to escalate. Reported matching GPT-4 at up to 98% lower cost, or +4% accuracy at equal cost.",
+            why: "The original cascade paper. Together with RouteLLM it covers both halves of System-1/System-2 design: route-first vs try-cheap-then-escalate.",
+            cost: "free", caveat: "Free on arXiv (abstract page verified; full text via the PDF link on that page)." },
+          { step: "Go deeper", type: "Docs", deep: true, title: "Router — Load Balancing", by: "LiteLLM (shared with Topic 11)",
+            url: "https://docs.litellm.ai/docs/routing",
+            teaches: "Production routing mechanics: fallbacks, cooldowns, retries with backoff, and latency-, cost- and least-busy-based routing strategies — where a routing decision becomes per-request cost/latency tracking in a real gateway.",
+            why: "The bridge from routing theory to a running gateway.",
+            cost: "free", caveat: "Free docs." }
+        ]
+      },
+      {
+        n: "05", title: "Advanced Agentic RAG",
+        build: "Self-critiquing RAG agent that abstains (“I don't know”)",
+        verdict: "combo", verdictLabel: "Docs + build combo is best",
+        verdictNote: "Anthropic's contextual retrieval write-up is the core technique source; GraphRAG and Self-RAG are each single-source topics; Ragas covers evaluation.",
+        resources: [
+          { step: "Start here · 1", type: "Blog", title: "Contextual Retrieval in AI systems", by: "Anthropic — Research",
+            url: "https://www.anthropic.com/research/contextual-retrieval",
+            teaches: "Contextual Embeddings + Contextual BM25 — prepending chunk-specific context before indexing; hybrid retrieval (semantic + BM25) with rank fusion and de-duplication; measured retrieval-failure reductions of 35% (contextual embeddings), 49% (+ contextual BM25) and 67% (+ reranking, top-150 → top-20); contextualisation cost of ~$1.02 per million document tokens using prompt caching; and the honest scoping note that knowledge bases under ~200k tokens can skip RAG entirely and go in the prompt with caching.",
+            why: "The original, measurement-backed source for the roadmap's headline technique, including the hybrid-search + reranker pipeline numbers.",
+            cost: "run", caveat: "Fully free to read; reproducing it needs embedding/reranker/LLM APIs (the article used Voyage + Cohere + Claude — paid usage)." },
+          { step: "Then · 2", type: "Docs", title: "GraphRAG — Getting Started", by: "Microsoft — GraphRAG",
+            url: "https://microsoft.github.io/graphrag/get_started/",
+            teaches: "The GraphRAG workflow end-to-end: pip install graphrag, graphrag init (.env, settings.yaml, inputs), indexing a sample corpus (entity/relationship extraction into a knowledge graph), and querying with global search (“top themes”) vs local search (--method local).",
+            why: "The official Microsoft Research project's own quickstart — GraphRAG has no better free teacher.",
+            cost: "run", caveat: "Free docs; the page itself warns “GraphRAG can consume a lot of LLM resources!” Indexing requires an OpenAI/Azure API key and real spend even on the tutorial corpus — start with the sample text and a cheap model." },
+          { step: "Build · 3", type: "Repo", title: "claude-cookbooks", by: "Anthropic — GitHub · ~53.7k stars, MIT",
+            url: "https://github.com/anthropics/anthropic-cookbook",
+            teaches: "The build-along layer: runnable notebooks for RAG pipelines, summarisation, classification, tool use, prompt caching, cost optimisation, sub-agents and automated evaluations, including a contextual-embeddings skill.",
+            why: "The largest official notebook collection from a frontier lab; the RAG + evaluation notebooks turn the sources above into code.",
+            cost: "run", caveat: "Free repo (the URL redirects to anthropics/claude-cookbooks); notebooks need a Claude API key — paid usage — to execute." },
+          { step: "Go deeper", type: "Paper", deep: true, title: "Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection", by: "Asai et al. — Univ. of Washington / Allen Institute",
+            url: "https://arxiv.org/abs/2310.11511",
+            teaches: "Reflection tokens for on-demand retrieval and self-critique of retrieved passages and generations — the conceptual basis for self-grading/self-correction loops, abstention behaviour and citation accuracy.",
+            why: "The named paper behind the roadmap's self-grading and abstention subtopics.",
+            cost: "free", caveat: "Free on arXiv." },
+          { step: "Go deeper", type: "Docs", deep: true, title: "Ragas documentation", by: "Ragas — open-source project",
+            url: "https://docs.ragas.io/en/stable/",
+            teaches: "Moving from vibe checks to systematic evaluation loops: retrieval/generation metrics, experiment datasets, custom metrics, and LangChain/LlamaIndex integrations.",
+            why: "The retrieval-evaluation (Ragas) subtopic, covered by its own official docs.",
+            cost: "free", caveat: "Free docs; the library is open source." }
+        ]
+      },
+      {
+        n: "06", title: "3-Tier Memory Architectures",
+        build: "Memory engine with eviction (working / episodic / semantic)",
+        verdict: "combo", verdictLabel: "Paper-led docs + build combo",
+        verdictNote: "The field is defined by two papers (MemGPT, Generative Agents) and two open-source implementations (Letta, Mem0). No free course assembles them — together they cover every subtopic.",
+        resources: [
+          { step: "Start here · 1", type: "Paper", title: "MemGPT: Towards LLMs as Operating Systems", by: "Packer et al. — UC Berkeley",
+            url: "https://ar5iv.labs.arxiv.org/html/2310.08560",
+            teaches: "The foundational architecture: virtual context management modelled on OS paging. Main context = system instructions + a fixed-size read/write working context (core facts/preferences) + a FIFO message queue with recursive summarisation of evicted messages. External context = recall storage + archival storage. The queue manager's warning (~70%) and flush (~100%) thresholds as concrete compression/eviction policy; self-directed memory edits via function calls.",
+            why: "MemGPT is the 3-tier memory paper — working/episodic/semantic tiers, write policies and eviction all originate here.",
+            cost: "free", caveat: "Free full text (ar5iv HTML)." },
+          { step: "Then · 2", type: "Docs", title: "Memory blocks (core memory)", by: "Letta — docs",
+            url: "https://docs.letta.com/guides/agents/memory-blocks",
+            teaches: "MemGPT's ideas as a buildable API: memory blocks that are always in context and persist across interactions (persona/human defaults), block label/description/value/size limit, read-only blocks, blocks shared across agents, and agent self-editing via built-in memory tools. Examples in both TypeScript (@letta-ai/letta-client) and Python.",
+            why: "Letta is the direct descendant of MemGPT from the same research lineage, and its docs are the most implementation-faithful free treatment of core/working memory.",
+            cost: "free", caveat: "Docs are free. Examples target the Letta API/hosted client — Letta is open source and self-hostable, which is the fully-free path; the hosted platform is the convenience tier." },
+          { step: "Build · 3", type: "Repo", title: "mem0 — The Memory Layer for AI Agents", by: "Mem0 — GitHub · ~67.7k stars, Apache-2.0",
+            url: "https://github.com/mem0ai/mem0",
+            teaches: "The production-library take: multi-level memory across user/session/agent state; single-pass ADD-only fact extraction, entity linking, multi-signal retrieval (semantic + BM25 + entity matching) and temporal reasoning. Usable as a Python/TS library (pip install mem0ai), a self-hosted server (docker compose), or a hosted platform.",
+            why: "The most widely adopted open-source memory layer; its extraction + retrieval design is a concrete write-policy/scoring implementation to study and copy.",
+            cost: "free", caveat: "Library and self-hosted server are free/open source; the managed cloud is freemium. The README's benchmark numbers are for the managed platform — it states OSS results will be directionally similar, not identical." },
+          { step: "Go deeper", type: "Paper", deep: true, title: "Generative Agents: Interactive Simulacra of Human Behavior", by: "Park et al. — Stanford / Google",
+            url: "https://arxiv.org/abs/2304.03442",
+            teaches: "The memory-stream architecture behind the roadmap's scoring subtopic: a complete natural-language record of experience, synthesised into higher-level reflections, with retrieval scored by recency, importance and relevance to plan behaviour. Ablations show observation, planning and reflection are each critical.",
+            why: "The origin of the recency + importance + relevance scoring formula.",
+            cost: "free", caveat: "Free on arXiv (abstract page verified; the scoring formula detail is in the full PDF)." }
+        ]
+      },
+      {
+        n: "07", title: "Trajectory Evals & CI Gates",
+        build: "CI gate on agent trajectories",
+        verdict: "combo", verdictLabel: "Docs + build combo is best",
+        verdictNote: "No free full course. The strongest free material is Hamel Husain's practitioner writing plus promptfoo's CI docs and the τ-bench repo, with Langfuse for tracing.",
+        resources: [
+          { step: "Start here · 1", type: "Blog", title: "Your AI Product Needs Evals", by: "Hamel Husain — hamel.dev",
+            url: "https://hamel.dev/blog/posts/evals/",
+            teaches: "The eval operating model in three levels: Level 1 unit-test-style assertions scoped per feature/scenario, run in CI (e.g. GitHub Actions) and tracked over time; Level 2 human + model evaluation built on logged traces and trace-inspection tooling, including LLM-as-a-judge; Level 3 A/B testing — with a full case study (Rechat's Lucy) and synthetic test-case generation.",
+            why: "The most-cited practitioner reference on LLM evals, written by the person who teaches evals professionally. It covers golden datasets, judge usage and CI regression in one coherent system.",
+            cost: "free", caveat: "Fully free. Hamel's paid course exists but is not needed — the blog series is the free core and is what is recommended." },
+          { step: "Build · 2", type: "Docs", title: "CI/CD Integration for LLM Eval and Security", by: "Promptfoo — docs",
+            url: "https://www.promptfoo.dev/docs/integrations/ci-cd/",
+            teaches: "npx promptfoo@latest eval in pipelines; quality gates that fail the build on failures or below a pass-rate threshold (e.g. 95%); GitHub Actions/GitLab/Jenkins wiring; JSON/HTML/JUnit outputs for reporting; red-teaming in CI.",
+            why: "Promptfoo is the standard open-source eval runner, and its CI docs are the literal implementation of the roadmap's “regression testing agents in CI” subtopic — TypeScript-native.",
+            cost: "free", caveat: "Free and open source. One noted limit: direct SonarQube integration is Promptfoo Enterprise; OSS users pipe the JSON output instead (documented on the page)." },
+          { step: "Build · 3", type: "Repo", title: "τ²-bench (tau2-bench)", by: "Sierra Research — GitHub · ~2.3k stars, MIT",
+            url: "https://github.com/sierra-research/tau2-bench",
+            teaches: "True trajectory evaluation: a simulated user + agent across airline, retail, telecom, banking and intake domains, each with a policy, tool set and task set. Scoring checks the agent's actions and final database state (evaluation_criteria.actions, reward_basis), not just the final message. Text (half-duplex) and voice (full-duplex) modes; judge-validation documentation.",
+            why: "τ-bench is the reference benchmark for “did the agent take the right path with the right tool calls” — the exact definition of trajectory evals in the roadmap.",
+            cost: "run", caveat: "Free repo; running evaluations requires LLM API keys (agent + simulated user + judges) — paid usage, so budget for small task subsets." },
+          { step: "Go deeper", type: "Docs", deep: true, title: "LLM Observability & Application Tracing", by: "Langfuse — docs",
+            url: "https://langfuse.com/docs/observability/overview",
+            teaches: "Traces capturing prompts, responses, token usage, latency and tool/retrieval steps; LLM-as-a-judge evaluation and dataset experiments on top of traces.",
+            why: "The tracing layer that Level-2 evaluation is built on.",
+            cost: "free", caveat: "Langfuse is open source and self-hostable (free); the hosted cloud is freemium." }
+        ]
+      },
+      {
+        n: "08", title: "Inter-Agent Security & Guardrails",
+        build: "PII-masking, injection-safe middleware",
+        verdict: "thin", verdictLabel: "Thin — no free course, but this combo is authoritative",
+        verdictNote: "There is no good free full course on agent security. The OWASP + cheat sheet + Presidio + Willison combo below is nevertheless strong and fully authoritative.",
+        resources: [
+          { step: "Start here · 1", type: "Docs", title: "LLM Top 10", by: "OWASP — GenAI Security Project",
+            url: "https://genai.owasp.org/llm-top-10/",
+            teaches: "The canonical risk taxonomy: prompt injection, sensitive information disclosure, supply chain, data/model poisoning, improper output handling, excessive agency, system prompt leakage, vector/embedding weaknesses, misinformation, unbounded consumption — the vocabulary every other source uses.",
+            why: "OWASP is the industry-standard reference the roadmap names. Start here for the threat model.",
+            cost: "free", caveat: "Fully free. The page is an archive/index with one-line descriptions — it orients, it does not teach depth; source 2 provides the depth." },
+          { step: "Then · 2", type: "Docs", title: "LLM Prompt Injection Prevention Cheat Sheet", by: "OWASP — Cheat Sheet Series",
+            url: "https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html",
+            teaches: "The defence playbook: direct, indirect, encoded, multimodal, RAG-poisoning and agent-specific injection; input validation/sanitisation (with the explicit warning it is not a security boundary), structured prompts with instruction/data separation, output monitoring and validation, human-in-the-loop for consequential tool actions, least privilege at the tool boundary, and sanitising remote/untrusted content before it reaches an agent — the inter-agent sanitisation subtopic.",
+            why: "The most actionable free defence document from OWASP; each roadmap subtopic maps to a section.",
+            cost: "free", caveat: "Fully free." },
+          { step: "Build · 3", type: "Docs", title: "Presidio", by: "Data Privacy Stack (formerly Microsoft) — docs",
+            url: "https://data-privacy-stack.github.io/presidio/",
+            teaches: "PII detection and anonymisation/tokenisation in practice: recognisers for credit cards, names, locations, SSNs, phone numbers, crypto wallets and financial data in text and images; predefined + custom recognisers (NER models, regex, rules, checksums); the analyzer, anonymizer, image-redactor and structured-data modules; Python/PySpark/Docker/Kubernetes deployment.",
+            why: "Presidio is the standard open-source PII toolkit the roadmap names — these are its official docs at its new community-owned home (old microsoft.github.io links redirect here).",
+            cost: "free", caveat: "Free and open source. The docs themselves warn automated detection gives no guarantee of finding all sensitive information — defence in depth still applies." },
+          { step: "Go deeper", type: "Blog", deep: true, title: "The lethal trifecta for AI agents: private data, untrusted content, and external communication", by: "Simon Willison — 16 June 2025",
+            url: "https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/",
+            teaches: "The trust-boundary mental model: agents that simultaneously touch private data, ingest untrusted content and can communicate externally are exploitable by design; why LLMs can't reliably distinguish instruction origin, why MCP tool mixing amplifies the risk, and why “guardrails” with ~95% detection are a failing grade.",
+            why: "The design-judgement layer the checklists can't give you.",
+            cost: "free", caveat: "Fully free." }
+        ]
+      },
+      {
+        n: "09", title: "Real-Time Multimodal & Voice UX",
+        build: "Sub-1s interruptible voice agent",
+        verdict: "combo", verdictLabel: "Docs + build combo is best",
+        verdictNote: "LiveKit's docs teach the architecture decision, OpenAI's guide teaches speech-to-speech, Pipecat is the build framework, and the Deepgram tutorial is the complete build-along.",
+        resources: [
+          { step: "Start here · 1", type: "Docs", title: "Pipeline types", by: "LiveKit — docs",
+            url: "https://docs.livekit.io/agents/models/pipelines/",
+            teaches: "The core architectural choice: the cascaded STT→LLM→TTS pipeline (LiveKit's recommended default — modular, observable, mature tool calling) vs turn-based realtime models (OpenAI Realtime API) vs full-duplex realtime; compared across latency, tool calling, transcription quality and auditability; and the <1 second end-to-end latency target for natural conversation.",
+            why: "The clearest free explanation of when to cascade vs go speech-to-speech, from the leading open voice-agent platform.",
+            cost: "free", caveat: "Fully free docs. LiveKit Cloud is freemium; the Agents framework and self-hosted server are open source." },
+          { step: "Then · 2", type: "Docs", title: "Getting started with the Realtime API", by: "OpenAI — docs",
+            url: "https://developers.openai.com/api/docs/guides/realtime",
+            teaches: "Building a speech-to-speech agent: TypeScript-first examples with RealtimeAgent/RealtimeSession from @openai/agents/realtime, ephemeral client secrets, WebRTC in the browser vs WebSocket on the server, barge-in/interruption handling, voice activity detection, and tools/MCP integration.",
+            why: "The official guide to the reference speech-to-speech API.",
+            cost: "run", caveat: "Docs free; the Realtime API itself is paid per-minute audio usage — prototyping costs are real but modest." },
+          { step: "Build · 3", type: "Repo", title: "Pipecat", by: "Pipecat AI (Daily) — GitHub · ~16.7k stars, BSD-2-Clause",
+            url: "https://github.com/pipecat-ai/pipecat",
+            teaches: "The open-source build framework: frame-based real-time voice/multimodal pipelines in Python; service integrations across STT/LLM/TTS providers plus speech-to-speech models; Silero VAD under audio processing; transports including Daily WebRTC, FastAPI WebSocket, LiveKit and Twilio/telephony; pipecat init quickstart scaffolding.",
+            why: "The most complete free codebase for the STT→LLM→TTS + VAD + interruption stack the roadmap describes, with provider interchangeability.",
+            cost: "run", caveat: "Free and open source; the hosted STT/TTS/LLM services you plug in are mostly paid APIs (several have free tiers). Note: the pipecat.ai docs overview URL returned 404 during research — start from the repo README/quickstart." },
+          { step: "Build-along", type: "Tutorial", deep: true, title: "Build a Voice Agent with LiveKit and Deepgram", by: "Deepgram — tutorial",
+            url: "https://developers.deepgram.com/docs/build-voice-agent-with-livekit-and-deepgram",
+            teaches: "A complete agent.py / agent.ts: AgentSession wiring Deepgram Nova-3 STT, GPT-4o and Deepgram Aura TTS with silero.VAD.load() and allow_interruptions=True — “You can interrupt the agent mid-sentence — VAD handles barge-in automatically.”",
+            why: "The full pipeline from the other three sources, assembled into one runnable agent.",
+            cost: "run", caveat: "Tutorial is free and Deepgram offers $200 signup credit, but it also needs OpenAI and LiveKit Cloud keys — free to learn, freemium to run." }
+        ]
+      },
+      {
+        n: "10", title: "The DPO Data Flywheel",
+        build: "Nightly DPO fine-tune pipeline",
+        verdict: "course", verdictLabel: "Full free course-equivalent exists",
+        verdictNote: "Hugging Face's TRL docs plus the Alignment Handbook recipes form a complete, free, hands-on DPO curriculum — and the original paper is short and readable.",
+        resources: [
+          { step: "Start here · 1", type: "Paper", title: "Direct Preference Optimization: Your Language Model is Secretly a Reward Model", by: "Rafailov et al. — Stanford",
+            url: "https://arxiv.org/abs/2305.18290",
+            teaches: "The concept: DPO reparameterises the RLHF reward model so preference learning becomes a simple classification loss on {prompt, chosen, rejected} pairs, with no reward-model sampling or PPO loop during fine-tuning — and why it is more stable and cheaper than RLHF.",
+            why: "The originating paper is unusually accessible and is the fastest route to actually understanding what DPOTrainer optimises, including the role of β.",
+            cost: "free", caveat: "Free on arXiv (abstract page verified; full text via the PDF)." },
+          { step: "Build · 2", type: "Docs", title: "DPO Trainer", by: "Hugging Face — TRL documentation",
+            url: "https://huggingface.co/docs/trl/dpo_trainer",
+            teaches: "The hands-on core: a quickstart training Qwen3-0.6B on trl-lib/ultrafeedback_binarized; the exact preference dataset formats (standard {prompt, chosen, rejected} and conversational); the DPO loss with β and the reference model; the logged training metrics that make the flywheel measurable (rewards/chosen, rewards/rejected, rewards/margins, rewards/accuracies); PEFT/LoRA integration — with the caveat that adapters targeting lm_head are unsupported.",
+            why: "TRL's DPOTrainer is the tool the roadmap names; HF's docs are the canonical, maintained reference with runnable code.",
+            cost: "run", caveat: "Docs fully free; training needs GPU compute — a small model on a free-tier Colab GPU is enough for the quickstart; budget accordingly for real runs." },
+          { step: "Build · 3", type: "Repo", title: "The Alignment Handbook", by: "Hugging Face — GitHub · ~5.7k stars, Apache-2.0",
+            url: "https://github.com/huggingface/alignment-handbook",
+            teaches: "The build-along: robust, reproducible recipes spanning the whole post-training pipeline (continued pretraining → SFT → DPO/ORPO), including the Zephyr-7B recipes; every script supports full fine-tuning with DeepSpeed ZeRO-3 or LoRA/QLoRA; YAML recipe configs and dataset-formatting guidance for training on your own preference data.",
+            why: "The “real project” step — the same code that produced Zephyr, structured so you can swap in production feedback pairs and re-run.",
+            cost: "run", caveat: "Free and open source; requires your own GPU/cluster time to execute recipes, and a free Hugging Face account for Hub pushes." }
+        ],
+        note: "<b>Flywheel honesty note:</b> the loop-closing subtopics — harvesting production thumbs-down into pairs, eval-gated adapter promotion — have no dedicated free course. The pattern is assembled from TRL's reward-margin metrics (source 2) plus the eval gates from Topic 07. Unsloth was not separately verified in this research; TRL + the Handbook fully cover the named tooling (LoRA/QLoRA) without it."
+      },
+      {
+        n: "11", title: "FinOps & Graceful Degradation",
+        build: "$0.50 kill-switch + fallback chain (Frontier → Mid → Local → Cache)",
+        verdict: "combo", verdictLabel: "Docs + build combo — LiteLLM is effectively the textbook",
+        verdictNote: "No free FinOps-for-LLMs course exists. LiteLLM's docs cover budgets, fallbacks and routing; Langfuse covers cost attribution; GPTCache covers semantic caching.",
+        resources: [
+          { step: "Start here · 1", type: "Docs", title: "Router — Load Balancing", by: "LiteLLM — docs (shared with Topic 04)",
+            url: "https://docs.litellm.ai/docs/routing",
+            teaches: "The degradation machinery: fallback chains across models/providers, cooldowns on failing deployments, timeouts and retries (fixed + exponential backoff), and routing strategies (weighted shuffle, rate-limit-aware, latency-based, least-busy, lowest-cost), routing groups with per-group strategies, and session affinity for prompt-cache locality. Local-model fallback (Ollama/vLLM) is covered inside these docs.",
+            why: "LiteLLM is the de-facto open-source LLM gateway; its router docs are the implementation reference for fallback chains and circuit-breaker-style behaviour in one place.",
+            cost: "free", caveat: "Fully free docs; LiteLLM itself is open source (a paid enterprise tier exists for some proxy features — the routing/budget features cited here are in the OSS docs)." },
+          { step: "Then · 2", type: "Docs", title: "Budget Fallbacks", by: "LiteLLM — docs",
+            url: "https://docs.litellm.ai/docs/proxy/budget_fallbacks",
+            teaches: "Budgets as a kill-switch with a soft landing: per-key model_max_budget caps that, instead of hard-erroring, silently reroute to the first fallback in a per-model chain that still has budget; chained tiered fallbacks (frontier → mid → cheap) with worked curl examples; spend correctly attributed to the fallback model in /spend/logs.",
+            why: "This single page is the exact frontier→mid→cheap budget-driven degradation pattern the roadmap asks for, as copy-pasteable gateway config.",
+            cost: "free", caveat: "Free docs; the feature is stated as available on LiteLLM v1.92.x+ — check your version." },
+          { step: "Then · 3", type: "Docs", title: "Token & Cost Tracking", by: "Langfuse — docs",
+            url: "https://langfuse.com/docs/observability/features/token-and-cost-tracking",
+            teaches: "Cost metering/attribution: per-generation usage and USD cost broken down by usage type (input/output/cached/reasoning tokens), dashboards across models/tags/users, spend-threshold alerts, a Metrics API for per-user/feature analytics and billing, custom model pricing definitions and pricing tiers (e.g. long-context surcharges), and correct handling of inclusive vs exclusive cached-token counts so costs aren't double-counted.",
+            why: "The attribution half of FinOps — who and what spent what — that a gateway alone doesn't give you. Pairs directly with LiteLLM: Langfuse ingests LiteLLM's per-response cost automatically.",
+            cost: "free", caveat: "Docs free; Langfuse is open source/self-hostable (free) with a freemium cloud." },
+          { step: "Build", type: "Repo", deep: true, title: "GPTCache", by: "Zilliz — GitHub · ~8.2k stars, MIT",
+            url: "https://github.com/zilliztech/GPTCache",
+            teaches: "Semantic caching for LLM queries (exact-match and similarity-based), integrated with LangChain and LlamaIndex, with a bootcamp of examples.",
+            why: "The reference implementation for the semantic-caching leg of the fallback chain.",
+            cost: "free", caveat: "Honest caveat from the README: the project no longer adds support for new models/APIs and steers users to its get/set API — treat it as the best free reference implementation for semantic-cache design rather than a fast-moving dependency." }
+        ]
+      },
+      {
+        n: "12", title: "Public Teardowns & System Portfolios",
+        build: "3 public system deep-dives (Problem → Decision → Numbers → Lessons)",
+        verdict: "thin", verdictLabel: "Thin — decomposed into three strong free sources",
+        verdictNote: "There is no free course on writing public system teardowns. The topic decomposes into diagramming (C4), decision records (ADRs) and technical writing, each with a strong free source — but honest benchmarking has no dedicated free source (see the weak-spots section below).",
+        resources: [
+          { step: "Start here · 1", type: "Docs", title: "The C4 model for visualising software architecture", by: "Simon Brown — c4model.com",
+            url: "https://c4model.com/",
+            teaches: "The C4 diagramming method: hierarchical abstractions (software system → containers → components → code) and the matching diagram set (system context, container, component, code) plus supporting landscape, dynamic and deployment diagrams. Deliberately notation- and tooling-independent, so it works with Excalidraw/draw.io; the site embeds the recorded “Visualising software architecture with the C4 model” talk.",
+            why: "The official site by the model's creator — the definitive free reference.",
+            cost: "free", caveat: "Fully free. Brown's related book is paid and is not needed; the website carries the method." },
+          { step: "Then · 2", type: "Docs", title: "Architectural Decision Records (ADRs)", by: "The ADR community — adr.github.io",
+            url: "https://adr.github.io/",
+            teaches: "What an architectural decision record is; the decision-log concept; template comparison (including the Y-statement format); links to Michael Nygard's original 2011 “Documenting Architecture Decisions” post that popularised ADRs, plus tooling and practice guidance.",
+            why: "The community hub for the exact artefact a teardown portfolio is built from.",
+            cost: "free", caveat: "Fully free; it is a curated hub — pair with source 3 for templates and worked examples." },
+          { step: "Build · 3", type: "Repo", title: "architecture-decision-record", by: "Joel Parker Henderson — GitHub · ~17.3k stars",
+            url: "https://github.com/joelparkerhenderson/architecture-decision-record",
+            teaches: "The build-along: 13+ ADR templates (Nygard, MADR, Tyree & Akerman, business-case, Planguage…), complete worked examples (monorepo vs multirepo, programming language choice, secrets storage, metrics/monitors/alerts, timestamp formats), file-naming conventions, a git workflow for ADRs, and explicit guidance on writing good Context/Decision/Consequences sections.",
+            why: "The most-used ADR resource on GitHub — lift the templates straight into the roadmap's capstone repo.",
+            cost: "free", caveat: "Free, open repo; the licence is marked “Other/NOASSERTION” on GitHub — fine for learning and template adaptation, check before commercial redistribution." },
+          { step: "Go deeper", type: "Course", deep: true, title: "Technical Writing Courses", by: "Google for Developers",
+            url: "https://developers.google.com/tech-writing",
+            teaches: "Technical Writing One and Two, aimed specifically at software engineers: planning and authoring clear technical documents, with exercises. The pre-class lessons are self-study and complete on their own.",
+            why: "The best-known free technical-writing curriculum for engineers, from Google's own documentation team.",
+            cost: "free", caveat: "Pre-class lessons are fully free; facilitated in-class sessions are only run occasionally (organisations usually facilitate their own) — the free self-study material is the recommended path." }
+        ]
+      }
+      ];
+      function esc(s) {
+        return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+      function cardHTML(r) {
+        var costTag = r.cost === "free"
+          ? '<span class="tag cost-free">Fully free</span>'
+          : '<span class="tag cost-run">Free to read · paid to run</span>';
+        return '<article class="card' + (r.deep ? " deep" : "") + '" data-type="' + esc(r.type) + '" data-cost="' + r.cost + '">' +
+          '<div class="meta"><span class="tag step">' + esc(r.step) + '</span><span class="tag">' + esc(r.type) + '</span>' + costTag + '</div>' +
+          '<h3><a href="' + r.url + '" target="_blank" rel="noopener">' + esc(r.title) + '</a></h3>' +
+          '<p class="by">' + esc(r.by) + '</p>' +
+          '<p class="teaches"><b>Teaches:</b> ' + esc(r.teaches) + '</p>' +
+          '<p class="why"><b>Why this one:</b> ' + esc(r.why) + '</p>' +
+          '<p class="caveat">' + esc(r.caveat) + '</p>' +
+          '<a class="open" href="' + r.url + '" target="_blank" rel="noopener">Open source &#8599;</a>' +
+          '</article>';
+      }
+      function render() {
+        var main = document.getElementById("topics");
+        var nav = document.getElementById("topicNav");
+        var html = "", navHtml = "";
+        TOPICS.forEach(function (t) {
+          navHtml += '<li><a href="#topic-' + t.n + '"><span class="tn">' + t.n + '</span>' + esc(t.title) + '</a></li>';
+          html += '<section class="topic" id="topic-' + t.n + '" data-topic="' + t.n + '">' +
+            '<div class="topic-head"><div class="topic-num">' + t.n + '</div><div>' +
+            '<h2>' + esc(t.title) + '</h2>' +
+            '<p class="build">Roadmap build: <b>' + esc(t.build) + '</b></p>' +
+            '<span class="verdict ' + t.verdict + '">' + esc(t.verdictLabel) + '</span>' +
+            '<p class="verdict-note">' + esc(t.verdictNote) + '</p>' +
+            '</div></div>' +
+            '<div class="cards">' + t.resources.map(cardHTML).join("") + '</div>' +
+            (t.note ? '<div class="topic-note">' + t.note + '</div>' : "") +
+            '</section>';
+        });
+        main.innerHTML = html;
+        nav.innerHTML = navHtml;
+      }
+      render();
+
+      var TYPES = ["All", "Course", "Docs", "Blog", "Paper", "Repo", "Tutorial", "Notebook"];
+      var activeType = "All";
+      var chipsEl = document.getElementById("typeChips");
+      TYPES.forEach(function (ty) {
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "chip-btn"; b.textContent = ty;
+        b.setAttribute("aria-pressed", ty === "All" ? "true" : "false");
+        b.addEventListener("click", function () {
+          activeType = ty;
+          Array.prototype.forEach.call(chipsEl.children, function (c) {
+            c.setAttribute("aria-pressed", c.textContent === ty ? "true" : "false");
+          });
+          applyFilters();
+        });
+        chipsEl.appendChild(b);
+      });
+
+      function applyFilters() {
+        var q = document.getElementById("q").value.trim().toLowerCase();
+        var freeOnly = document.getElementById("freeRun").checked;
+        var shown = 0, total = 0;
+        Array.prototype.forEach.call(document.querySelectorAll("section.topic"), function (sec) {
+          var secShown = 0;
+          Array.prototype.forEach.call(sec.querySelectorAll(".card"), function (card) {
+            total++;
+            var text = card.textContent.toLowerCase();
+            var okType = activeType === "All" || card.getAttribute("data-type") === activeType;
+            var okCost = !freeOnly || card.getAttribute("data-cost") === "free";
+            var okQ = !q || text.indexOf(q) !== -1 || sec.querySelector("h2").textContent.toLowerCase().indexOf(q) !== -1;
+            var show = okType && okCost && okQ;
+            card.classList.toggle("hidden", !show);
+            if (show) { shown++; secShown++; }
+          });
+          sec.classList.toggle("hidden", secShown === 0);
+        });
+        document.getElementById("noResults").classList.toggle("hidden", shown !== 0);
+        document.getElementById("weak").classList.toggle("hidden", !(shown === total));
+        document.getElementById("countLine").textContent =
+          shown === total ? "Showing all " + total + " listings across 12 topics — 45 unique sources (LiteLLM's routing doc serves Topics 04 and 11)"
+                          : "Showing " + shown + " of " + total + " listings";
+      }
+      document.getElementById("q").addEventListener("input", applyFilters);
+      document.getElementById("freeRun").addEventListener("change", applyFilters);
+      applyFilters();
+    </script>
+  </body>
+</html>
