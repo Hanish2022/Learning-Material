@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Engineer Roadmap — Learning Material</title>
+<meta name="description" content="Twelve self-contained guides covering the AI engineering roadmap: context engineering, durable agents, MCP, routing, RAG, memory, evals, security, voice, DPO, FinOps and system teardowns.">
+<style>
+:root{color-scheme:dark;--bg:#06070d;--ink:#eef1f8;--muted:#98a2b8;--line:rgba(255,255,255,.09);--panel:rgba(255,255,255,.035);--violet:#a78bfa;--cyan:#22d3ee;--pink:#f472b6;--lime:#a3e635;--amber:#fbbf24}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+
+/* backdrop: drifting glows + faint grid */
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden}
+.bg::before{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 30%,transparent 75%);-webkit-mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 30%,transparent 75%);opacity:.6}
+.glow{position:absolute;border-radius:50%;filter:blur(90px);opacity:.5;animation:drift 18s ease-in-out infinite alternate}
+.g1{width:520px;height:520px;background:#6d28d9;top:-180px;left:-120px}
+.g2{width:460px;height:460px;background:#0891b2;top:-80px;right:-140px;animation-delay:-6s}
+.g3{width:420px;height:420px;background:#be185d;top:520px;left:38%;opacity:.28;animation-delay:-11s}
+@keyframes drift{to{transform:translate(60px,50px) scale(1.15)}}
+
+.wrap{max-width:1180px;margin:auto;padding:0 24px}
+
+/* nav */
+nav{display:flex;align-items:center;justify-content:space-between;padding:22px 0}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.2px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--lime);box-shadow:0 0 14px var(--lime);animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+.gh{font-size:14px;color:var(--muted);border:1px solid var(--line);padding:8px 14px;border-radius:999px;transition:.2s}
+.gh:hover{color:var(--ink);border-color:var(--violet);background:var(--panel)}
+
+/* hero */
+.hero{padding:64px 0 40px;text-align:center}
+.pill{display:inline-block;font-size:12px;letter-spacing:2.5px;text-transform:uppercase;color:var(--cyan);border:1px solid rgba(34,211,238,.35);background:rgba(34,211,238,.07);padding:7px 16px;border-radius:999px}
+h1{font-size:clamp(42px,8vw,92px);line-height:.98;letter-spacing:-.045em;margin:26px 0 22px;font-weight:800}
+.grad{background:linear-gradient(100deg,var(--violet),var(--cyan) 45%,var(--pink) 90%);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 7s linear infinite}
+@keyframes shine{to{background-position:200% center}}
+.lead{max-width:660px;margin:0 auto;color:var(--muted);font-size:clamp(16px,2vw,19px)}
+.cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:36px 0 0}
+.btn{padding:14px 26px;border-radius:12px;font-weight:650;font-size:15px;transition:.2s;border:1px solid var(--line)}
+.btn.primary{background:linear-gradient(100deg,#7c3aed,#0891b2);border-color:transparent;box-shadow:0 10px 40px -10px #7c3aed}
+.btn.primary:hover{transform:translateY(-2px);box-shadow:0 16px 50px -8px #7c3aed}
+.btn.ghost{background:var(--panel)}
+.btn.ghost:hover{border-color:var(--cyan);transform:translateY(-2px)}
+.stats{display:flex;justify-content:center;gap:clamp(24px,6vw,72px);margin:60px 0 0;flex-wrap:wrap}
+.stat b{display:block;font-size:clamp(30px,4vw,44px);letter-spacing:-.03em;line-height:1}
+.stat span{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
+
+/* sections */
+.sec{padding:70px 0 0}
+.sec h2{font-size:13px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);font-weight:600;margin:0 0 22px;display:flex;align-items:center;gap:14px}
+.sec h2::after{content:"";flex:1;height:1px;background:var(--line)}
+
+.card{position:relative;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px;overflow:hidden;transition:transform .25s,border-color .25s,box-shadow .25s;backdrop-filter:blur(8px)}
+.card::before{content:"";position:absolute;inset:0;background:radial-gradient(420px circle at var(--mx,50%) var(--my,0%),color-mix(in srgb,var(--c) 22%,transparent),transparent 60%);opacity:0;transition:opacity .3s;pointer-events:none}
+.card:hover{transform:translateY(-5px);border-color:color-mix(in srgb,var(--c) 65%,transparent);box-shadow:0 22px 60px -28px var(--c)}
+.card:hover::before{opacity:1}
+.card:focus-visible{outline:2px solid var(--c);outline-offset:3px}
+.card h3{margin:0 0 8px;font-size:20px;letter-spacing:-.02em;line-height:1.25}
+.card p{margin:0;color:var(--muted);font-size:14.5px}
+.go{margin-top:auto;padding-top:18px;font-size:13px;font-weight:650;color:var(--c);display:flex;align-items:center;gap:6px}
+.go i{font-style:normal;transition:transform .25s}
+.card:hover .go i{transform:translateX(5px)}
+
+.start{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.start .card{padding:32px}
+.start .card h3{font-size:26px}
+.tagline{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--c);margin-bottom:12px}
+
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.num{font-size:52px;font-weight:800;line-height:1;letter-spacing:-.04em;color:transparent;-webkit-text-stroke:1.5px color-mix(in srgb,var(--c) 75%,transparent);margin-bottom:16px;transition:.25s}
+.card:hover .num{color:var(--c);-webkit-text-stroke-color:var(--c);text-shadow:0 0 30px var(--c)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.chips span{font-size:11.5px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+
+/* path */
+.path{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.path a{font-size:14px;padding:9px 15px;border-radius:10px;border:1px solid var(--line);background:var(--panel);transition:.2s}
+.path a:hover{border-color:var(--violet);color:var(--violet)}
+.path em{color:var(--muted);font-style:normal}
+
+footer{margin:90px 0 0;padding:30px 0 50px;border-top:1px solid var(--line);color:var(--muted);font-size:13.5px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+footer a{color:var(--ink);border-bottom:1px solid var(--line)}
+footer a:hover{border-color:var(--cyan)}
+
+@media(max-width:900px){.grid{grid-template-columns:1fr 1fr}}
+@media(max-width:620px){.grid,.start{grid-template-columns:1fr}.hero{padding-top:36px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"><div class="glow g1"></div><div class="glow g2"></div><div class="glow g3"></div></div>
+
+<div class="wrap">
+<nav>
+  <div class="brand"><span class="dot"></span>Learning Material</div>
+  <a class="gh" href="https://github.com/Hanish2022/Learning-Material">View on GitHub ↗</a>
+</nav>
+
+<header class="hero">
+  <span class="pill">AI Engineer Roadmap</span>
+  <h1>Build AI systems<br><span class="grad">that actually ship.</span></h1>
+  <p class="lead">Twelve self-contained guides, one playbook and a map of the best free material. From tokens and tools to voice agents, evals and cost control.</p>
+  <div class="cta">
+    <a class="btn primary" href="#guides">Start learning</a>
+    <a class="btn ghost" href="00-ai-engineer-roadmap.html">Open the roadmap</a>
+  </div>
+  <div class="stats">
+    <div class="stat"><b class="grad">12</b><span>Topics</span></div>
+    <div class="stat"><b class="grad">45</b><span>Free sources</span></div>
+    <div class="stat"><b class="grad">34</b><span>Playbook sections</span></div>
+    <div class="stat"><b class="grad">0</b><span>Paywalls</span></div>
+  </div>
+</header>
+
+<section class="sec">
+  <h2>Start here</h2>
+  <div class="start">
+    <a class="card" style="--c:var(--cyan)" href="00-ai-engineer-roadmap.html">
+      <div class="tagline">The map</div>
+      <h3>AI Engineer Roadmap</h3>
+      <p>The best free material for all 12 topics, checked one by one, with cost badges and a suggested order. Read this first to see the whole route.</p>
+      <div class="go">Open roadmap <i>→</i></div>
+    </a>
+    <a class="card" style="--c:var(--violet)" href="playbook/ai-pipelines-agentic-systems-playbook.html">
+      <div class="tagline">The field manual</div>
+      <h3>AI Pipelines &amp; Agentic Systems Playbook</h3>
+      <p>How to design, build and run production agent systems: contracts, orchestration, tools, RAG, reliability, security and a production readiness checklist.</p>
+      <div class="go">Open playbook <i>→</i></div>
+    </a>
+  </div>
+</section>
+
+<section class="sec" id="guides">
+  <h2>The twelve guides</h2>
+  <div class="grid">
+    <a class="card" style="--c:var(--violet)" href="guides/01-context-engineering-and-token-economics.html"><div class="num">01</div><h3>Context Engineering &amp; Token Economics</h3><p>What goes in the window, where to put it, and what every token costs.</p><div class="chips"><span>Prompt caching</span><span>Budgets</span><span>Compaction</span></div><div class="go">Read guide <i>→</i></div></a>
+    <a class="card" style="--c:var(--cyan)" href="guides/02-durable-agent-orchestration.html"><div class="num">02</div><h3>Durable Agent Orchestration</h3><p>Agents that survive crashes, wait for humans and never repeat a side effect.</p><div class="chips"><span>LangGraph</span><span>Temporal</span><span>Idempotency</span></div><div class="go">Read guide <i>→</i></div></a>
+    <a class="card" style="--c:var(--pink)" href="guides/03-mcp-practical-guide.html"><div class="num">03</div><h3>Tool Use &amp; MCP</h3><p>The Model Context Protocol end to end: hosts, clients, servers and security.</p><div class="chips"><span>Tools</span><span>Resources</span><span>Tasks</span></div><div class="go">Read guide <i>→</i></div></a>
+    <a class="card" style="--c:var(--lime)" href="guides/04-llm-routing.html"><div class="num">04</div><h3>LLM Routing</h3><p>System-1 vs System-2: give each request the right amount of intelligence.</p><div class="chips"><span>RouteLLM</span><span>FrugalGPT</span><span>LiteLLM</span></div><div class="go">Read guide <i>→</i></div></a>
+    <a class="card" style="--c:var(--amber)" href="guides/05-advanced-rag-and-evaluation.html"><div class="num">05</div><h3>Advanced RAG &amp; Evaluation</h3><p>Beyond basic retrieval: context, hybrid search, graphs and self-critique.</p><div class="chips"><span>Contextual Retrieval</span><span>GraphRAG</span><span>Ragas</span></div><div class="go">Read guide <i>→</i></div></a>
+    <a class="card" style="--c:var(--violet)" href="guides/06-agent-memory-and-context-engineering.html"><div class="num">06</div><h3>Agent Memory</h3><p>How agents remember across sessions without drowning in their own history.</p><div class="chips"><span>MemGPT</span><span>Letta</span><span>Mem0</span></div><div class="go">Read guide <i>→</i></div></a>
+    <a class="card" style="--c:var(--cyan)" href="guides/07-ai-evaluation-engineering.html"><div class="num">07</div><h3>AI Evaluation Engineering</h3><p>Golden datasets, regression suites and CI gates that catch bad releases.</p><div class="chips"><span>Promptfoo</span><span>τ-Bench</span><span>Langfuse</span></div><div class="go">Read guide <i>→</i></div></a>
+    <a class="card" style="--c:var(--pink)" href="guides/08-agent-security-and-guardrails.html"><div class="num">08</div><h3>Security &amp; Guardrails</h3><p>Prompt injection, trust boundaries and defence in depth for agents.</p><div class="chips"><span>OWASP LLM Top 10</span><span>PII</span><span>Presidio</span></div><div class="go">Read guide <i>→</i></div></a>
+    <a class="card" style="--c:var(--lime)" href="guides/09-real-time-multimodal-voice-ux.html"><div class="num">09</div><h3>Real-Time Voice UX</h3><p>Voice agents that answer in under a second and handle interruptions.</p><div class="chips"><span>LiveKit</span><span>Pipecat</span><span>WebRTC</span></div><div class="go">Read guide <i>→</i></div></a>
+    <a class="card" style="--c:var(--amber)" href="guides/10-dpo-data-flywheel.html"><div class="num">10</div><h3>The DPO Data Flywheel</h3><p>Turn user feedback into preference data and train better adapters nightly.</p><div class="chips"><span>DPO</span><span>LoRA</span><span>TRL</span></div><div class="go">Read guide <i>→</i></div></a>
+    <a class="card" style="--c:var(--violet)" href="guides/11-finops-graceful-degradation.html"><div class="num">11</div><h3>FinOps &amp; Graceful Degradation</h3><p>Budgets, kill-switches and fallbacks so cost and outages stay bounded.</p><div class="chips"><span>Circuit breakers</span><span>Caching</span><span>Cost tracking</span></div><div class="go">Read guide <i>→</i></div></a>
+    <a class="card" style="--c:var(--cyan)" href="guides/12-public-teardowns-system-portfolios.html"><div class="num">12</div><h3>Teardowns &amp; Portfolios</h3><p>Explain your systems with diagrams, decision records and honest numbers.</p><div class="chips"><span>C4</span><span>ADRs</span><span>Benchmarking</span></div><div class="go">Read guide <i>→</i></div></a>
+  </div>
+</section>
+
+<section class="sec">
+  <h2>Suggested path if you are new</h2>
+  <div class="path mono">
+    <a href="guides/01-context-engineering-and-token-economics.html">01 Context</a><em>→</em>
+    <a href="guides/02-durable-agent-orchestration.html">02 Orchestration</a><em>→</em>
+    <a href="guides/03-mcp-practical-guide.html">03 MCP</a><em>→</em>
+    <a href="guides/05-advanced-rag-and-evaluation.html">05 RAG</a><em>→</em>
+    <a href="guides/06-agent-memory-and-context-engineering.html">06 Memory</a><em>→</em>
+    <a href="guides/07-ai-evaluation-engineering.html">07 Evals</a><em>→</em>
+    <a href="guides/08-agent-security-and-guardrails.html">08 Security</a><em>→</em>
+    <a href="guides/04-llm-routing.html">04 Routing</a><em>→</em>
+    <a href="guides/11-finops-graceful-degradation.html">11 FinOps</a><em>→</em>
+    <a href="guides/09-real-time-multimodal-voice-ux.html">09 Voice</a><em>→</em>
+    <a href="guides/10-dpo-data-flywheel.html">10 DPO</a><em>→</em>
+    <a href="guides/12-public-teardowns-system-portfolios.html">12 Teardowns</a>
+  </div>
+</section>
+
+<footer>
+  <span>Personal learning notes, not official documentation. Check the primary references inside each guide before relying on a detail.</span>
+  <a href="https://github.com/Hanish2022/Learning-Material">github.com/Hanish2022/Learning-Material</a>
+</footer>
+</div>
+
+<script>
+// spotlight follows the cursor inside each card
+document.querySelectorAll('.card').forEach(c=>c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();c.style.setProperty('--mx',e.clientX-r.left+'px');c.style.setProperty('--my',e.clientY-r.top+'px')}));
+</script>
+</body>
+</html>

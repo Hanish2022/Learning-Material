@@ -19,9 +19,9 @@ The numbers match the roadmap topics, so you can read the roadmap's sources and 
 
 | # | Topic | What you will learn | Open |
 |---|---|---|---|
-| 01 | Context Engineering & Token Economics | No separate guide yet — see playbook §18 (context engineering) and §21 (LLM cost) | [playbook](playbook/ai-pipelines-agentic-systems-playbook.md) |
-| 02 | Durable Agent Orchestration | No separate guide yet — see playbook Part III (orchestration layers, Mastra, Step Functions) | [playbook](playbook/ai-pipelines-agentic-systems-playbook.md) |
-| 03 | Tool Use & MCP | Host/client/server, JSON-RPC, tools/resources/prompts, transports, security, Tasks, MCP Apps, Registry. Written in Hinglish | [Markdown](guides/03-mcp-practical-guide-hinglish.md) |
+| 01 | Context Engineering & Token Economics | Tokens, context anatomy, lost-in-the-middle placement, compaction, prompt caching math, budgets and cut rules | [open](https://hanish2022.github.io/Learning-Material/guides/01-context-engineering-and-token-economics.html) |
+| 02 | Durable Agent Orchestration | Checkpoints vs replay, LangGraph + Postgres, human-in-the-loop, Temporal, idempotency, retries and limits | [open](https://hanish2022.github.io/Learning-Material/guides/02-durable-agent-orchestration.html) |
+| 03 | Tool Use & MCP | Host/client/server, JSON-RPC, tools/resources/prompts, transports, security, Tasks, MCP Apps, Registry | [Markdown](guides/03-mcp-practical-guide.md) |
 | 04 | LLM Routing (System-1 vs System-2) | RouteLLM, FrugalGPT, LiteLLM, calibration, a hybrid production router | [open](https://hanish2022.github.io/Learning-Material/guides/04-llm-routing.html) |
 | 05 | Advanced RAG & Evaluation | Contextual Retrieval, hybrid search + reranking, GraphRAG, Self-RAG, Ragas | [open](https://hanish2022.github.io/Learning-Material/guides/05-advanced-rag-and-evaluation.html) |
 | 06 | Agent Memory & Context Engineering | MemGPT, Letta, Mem0, Generative Agents, a NestJS implementation sketch | [open](https://hanish2022.github.io/Learning-Material/guides/06-agent-memory-and-context-engineering.html) |
@@ -39,7 +39,7 @@ The numbers match the roadmap topics, so you can read the roadmap's sources and 
 3. Read the matching **guide** here as a condensed reference.
 4. Use the **playbook** when you actually design or build something.
 
-Suggested order if you are new: 03 → 05 → 06 → 07 → 08, then 04 and 11 (cost), then 09, 10, 12.
+Suggested order if you are new: 01 → 02 → 03 → 05 → 06 → 07 → 08, then 04 and 11 (cost), then 09, 10, 12.
 
 ## Reading offline
 
