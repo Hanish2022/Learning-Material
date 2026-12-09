@@ -1,0 +1,315 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MCP (Model Context Protocol) — Practical Learning Guide</title><style>:root{color-scheme:dark;--bg:#06070d;--ink:#e8ecf5;--muted:#98a2b8;--line:rgba(255,255,255,.1);--panel:rgba(255,255,255,.04);--violet:#a78bfa;--cyan:#22d3ee;--pink:#f472b6;--lime:#a3e635}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(700px 500px at 0% 0%,rgba(109,40,217,.28),transparent 70%),radial-gradient(600px 480px at 100% 10%,rgba(8,145,178,.22),transparent 70%)}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:48px;max-width:1220px;margin:auto;padding:0 24px}
+aside{position:sticky;top:0;height:100vh;overflow:auto;padding:28px 0;font-size:13.5px}
+aside .home{display:inline-block;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:6px 14px;margin-bottom:22px}
+aside .home:hover{color:var(--ink);border-color:var(--violet)}
+aside nav a{display:block;color:var(--muted);padding:5px 12px;border-left:2px solid var(--line);line-height:1.4}
+aside nav a:hover{color:var(--ink);border-color:var(--cyan)}
+a{color:var(--cyan);text-decoration:none}main a:hover{text-decoration:underline}
+main{padding:56px 0 90px;max-width:820px}
+.eyebrow{font-size:12px;letter-spacing:2.5px;text-transform:uppercase;color:var(--pink)}
+h1{font-size:clamp(34px,5vw,56px);line-height:1.05;letter-spacing:-.04em;margin:14px 0 20px;background:linear-gradient(100deg,var(--violet),var(--cyan) 50%,var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:26px;letter-spacing:-.02em;line-height:1.25;margin:10px 0 14px}
+h3{font-size:18px;color:var(--violet);margin:28px 0 8px}
+p{margin:10px 0}strong{color:#fff}
+hr{border:0;border-top:1px solid var(--line);margin:44px 0 34px}
+ul,ol{padding-left:22px;margin:10px 0}li{margin:5px 0}li::marker{color:var(--cyan)}
+code{font:13.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--lime);background:rgba(163,230,53,.08);padding:1px 6px;border-radius:5px}
+pre{background:#0b0d16;border:1px solid var(--line);border-radius:12px;padding:16px 18px;overflow:auto;margin:14px 0}
+pre code{background:none;padding:0;color:#c9d4ea;line-height:1.5}
+blockquote{margin:18px 0;padding:14px 20px;border-left:3px solid var(--violet);background:var(--panel);border-radius:0 12px 12px 0}
+.tw{overflow:auto;margin:14px 0;border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--cyan);background:var(--panel);font-size:12.5px;letter-spacing:.5px;text-transform:uppercase}
+tr:last-child td{border-bottom:0}
+@media(max-width:900px){.layout{display:block}aside{position:static;height:auto;padding-bottom:0}aside nav{display:none}main{padding-top:24px}}
+@media print{body{background:#fff;color:#111}body::before,aside{display:none}.layout{display:block}h1{color:#111;background:none}code,pre code{color:#111}pre,.tw{border-color:#ccc;background:#f6f6f6}th{color:#111}strong{color:#000}}</style></head><body><div class="layout"><aside><a class="home" href="../">← All guides</a><nav><a href="#s1">1. Why does MCP exist?</a><a href="#s2">2. Core architecture: Host, Client, Server</a><a href="#s3">3. The two layers of MCP</a><a href="#s4">4. JSON-RPC 2.0 — MCP&#x27;s message format</a><a href="#s5">5. The three core server primitives — the most important part</a><a href="#s6">6. Client-side feature: Elicitation</a><a href="#s7">7. Transport: STDIO vs Streamable HTTP</a><a href="#s8">8. Discovery, capabilities, versioning, notifications</a><a href="#s9">9. Important changes / deprecations in MCP 2026-07-28</a><a href="#s10">10. Security — the most critical part of MCP</a><a href="#s11">11. MCP Extensions — optional features on top of the core protocol</a><a href="#s12">12. MCP Tasks — for long-running work</a><a href="#s13">13. MCP Apps — UI inside the chat</a><a href="#s14">14. Skills over MCP</a><a href="#s15">15. MCP Registry — a metadata discovery catalog for servers</a><a href="#s16">16. MCP vs REST API vs Function Calling vs Agent Framework</a><a href="#s17">17. Practical use of MCP in the context of Wendy</a><a href="#s18">18. Practical build checklist</a><a href="#s19">19. Learning order — what to read in which sequence</a><a href="#s20">20. Final mental model — what to remember</a><a href="#s21">Official references</a></nav></aside><main><div class="eyebrow">AI Engineering / Topic 03</div><h1>MCP (Model Context Protocol) — Practical Learning Guide</h1>
+
+<p><strong>Protocol reference:</strong> <code>2026-07-28</code><br><strong>Purpose:</strong> Understand MCP in practical terms — architecture, client/server, tools/resources/prompts, transports, security, extensions, Tasks, MCP Apps, the Registry and implementation.</p>
+<blockquote><strong>One-line definition:</strong> MCP is an open standard that lets AI applications connect to external tools, data and workflows in a standard way. Think of it as the <strong>USB-C</strong> of the AI world.</blockquote>
+<hr>
+<h2 id="s1">1. Why does MCP exist?</h2>
+<p>Suppose you have built an AI assistant. It needs to use GitHub, Slack, PostgreSQL, Google Drive, Jira and internal APIs.</p>
+<p>Without MCP, every AI application would need a separate integration for every service:</p>
+<ul><li>A GitHub integration for Claude</li><li>A GitHub integration for Cursor</li><li>A GitHub integration for your own custom agent</li><li>A separate tool schema, auth and connection logic for every app</li></ul>
+<p>MCP provides one common protocol. Build one MCP server, and any compatible MCP client can connect to it.</p>
+<p><strong>What does MCP solve?</strong></p>
+<ul><li>Standard discovery: what does the server provide?</li><li>Standard tool calling: how is a function invoked?</li><li>Standard context sharing: how is data obtained?</li><li>Standard transport: local process or remote HTTP?</li><li>Standard capability/version negotiation.</li></ul>
+<p><strong>What does MCP not do?</strong></p>
+<ul><li>It is not an LLM or an agent framework.</li><li>It does not decide which tool the model should call.</li><li>It is not your business workflow/orchestration engine.</li><li>It is not itself a database, queue, auth provider or deployment platform.</li><li>It does not automatically guarantee security.</li></ul>
+<p>MCP is a protocol for exchanging context. The AI application's reasoning and business logic stay with the host application/framework.</p>
+<hr>
+<h2 id="s2">2. Core architecture: Host, Client, Server</h2>
+<p>There are three roles:</p>
+<div class="tw"><table><thead><tr><th>Part</th><th>Meaning</th><th>Example</th></tr></thead><tbody><tr><td><strong>MCP Host</strong></td><td>The AI application the user works in; it manages multiple MCP connections</td><td>Claude Desktop, an IDE, a custom Wendy assistant</td></tr><tr><td><strong>MCP Client</strong></td><td>The component inside the host that talks to one MCP server</td><td>The host's connection to the GitHub server</td></tr><tr><td><strong>MCP Server</strong></td><td>A program that exposes tools/resources/prompts</td><td>GitHub MCP server, Wendor MCP server</td></tr></tbody></table></div>
+<p><strong>Important:</strong> One host can connect to multiple servers. Generally there is a dedicated client connection for each server.</p>
+<h3>Simple diagram</h3>
+<pre><code>User
+  |
+  v
+MCP Host (AI app / IDE / Wendy UI)
+  |
+  +---- MCP Client A ----&gt; GitHub MCP Server ----&gt; GitHub API
+  |
+  +---- MCP Client B ----&gt; Database MCP Server --&gt; PostgreSQL
+  |
+  +---- MCP Client C ----&gt; Wendor MCP Server ----&gt; NestJS services / DB</code></pre>
+<p>A server can run on the local machine or on remote infrastructure. "Server" means a program that provides capabilities; it does not have to be a separate physical server.</p>
+<hr>
+<h2 id="s3">3. The two layers of MCP</h2>
+<h3>A. Data layer</h3>
+<p>This defines the format and meaning of messages:</p>
+<ul><li>JSON-RPC 2.0 messages</li><li>Discovery and capability negotiation</li><li>Tools, Resources, Prompts</li><li>Client-side Elicitation</li><li>Notifications, progress, cancellation, errors</li></ul>
+<h3>B. Transport layer</h3>
+<p>This defines how messages travel between client and server:</p>
+<ul><li>How the connection is established</li><li>How messages are framed</li><li>How authentication/secure communication works</li></ul>
+<p>The same MCP data protocol can be used over different transports.</p>
+<hr>
+<h2 id="s4">4. JSON-RPC 2.0 — MCP's message format</h2>
+<p>MCP communication uses JSON-RPC 2.0.</p>
+<p>Simplified request:</p>
+<pre><code>{
+  &quot;jsonrpc&quot;: &quot;2.0&quot;,
+  &quot;id&quot;: 7,
+  &quot;method&quot;: &quot;tools/call&quot;,
+  &quot;params&quot;: {
+    &quot;name&quot;: &quot;get_machine_status&quot;,
+    &quot;arguments&quot;: { &quot;machineId&quot;: &quot;VM-101&quot; }
+  }
+}</code></pre>
+<ul><li><code>jsonrpc</code>: protocol format version.</li><li><code>id</code>: correlates a request with its response.</li><li><code>method</code>: which operation to perform.</li><li><code>params</code>: the operation's inputs.</li></ul>
+<p>The server replies with a response carrying the matching <code>id</code>. Notifications have no request ID and expect no response.</p>
+<p><strong>MCP 2026-07-28 note:</strong> The <code>_meta</code> field of requests carries the protocol version, client identity and client capabilities. A server can advertise its supported protocol versions, server identity and capabilities through <code>server/discover</code>. Discovery is useful but optional; the server can process a request based on the request metadata alone.</p>
+<hr>
+<h2 id="s5">5. The three core server primitives — the most important part</h2>
+<p>This is the heart of MCP.</p>
+<h3>5.1 Tools — letting the AI take action</h3>
+<p>A tool is an executable function that the AI application/model can call based on the user's request.</p>
+<p>Examples:</p>
+<ul><li><code>search_tickets</code></li><li><code>get_machine_status</code></li><li><code>create_support_ticket</code></li><li><code>refund_payment</code></li><li><code>restart_kiosk</code></li></ul>
+<p>A tool definition generally contains:</p>
+<ul><li><code>name</code>: unique tool name</li><li><code>title</code>: human-readable title</li><li><code>description</code>: what it does and when to use it</li><li><code>inputSchema</code>: JSON Schema for arguments</li><li>Optional output schema / annotations / metadata</li></ul>
+<p>Main methods:</p>
+<ul><li><code>tools/list</code> — discover the available tools.</li><li><code>tools/call</code> — execute a specific tool.</li></ul>
+<p><strong>Example:</strong> The model decides it needs the machine status → the host routes the tool call → the MCP server validates the request and calls the backend service → a structured result is returned.</p>
+<p>Treat tool execution like arbitrary code or a business action. Do not assign the same risk to a read tool and a write/destructive tool.</p>
+<h3>5.2 Resources — giving the AI context/data</h3>
+<p>Resources expose mostly passive data/context. They give the model information; performing actions is not their main purpose.</p>
+<p>Examples:</p>
+<ul><li><code>wendor://machines/VM-101</code></li><li><code>wendor://tickets/T-123</code></li><li><code>postgres://schema/tickets</code></li><li>Product documentation</li><li>Configuration / logs / reports</li></ul>
+<p>Common methods:</p>
+<ul><li><code>resources/list</code></li><li><code>resources/read</code></li></ul>
+<p>Some servers also expose resource templates, which let clients discover parameterized resource URIs.</p>
+<p><strong>The easy difference:</strong></p>
+<ul><li>Tool: "Restart the machine."</li><li>Resource: "Here are the machine's current status and details."</li></ul>
+<h3>5.3 Prompts — reusable instruction templates</h3>
+<p>Prompts are pre-defined templates that help the user/host start a standard workflow.</p>
+<p>Examples:</p>
+<ul><li>"Summarize this support ticket"</li><li>"Investigate payment failure"</li><li>"Generate incident report"</li><li>"Review pull request"</li></ul>
+<p>Common methods:</p>
+<ul><li><code>prompts/list</code></li><li><code>prompts/get</code></li></ul>
+<p>Prompts are not an agent framework. They are reusable prompt content/templates.</p>
+<h3>Quick comparison</h3>
+<div class="tw"><table><thead><tr><th>Primitive</th><th>Simple meaning</th><th>Primary controller</th></tr></thead><tbody><tr><td>Tools</td><td>Action/function</td><td>Model decides when to request it; host controls execution</td></tr><tr><td>Resources</td><td>Context/data</td><td>Application/host decides what context to use</td></tr><tr><td>Prompts</td><td>Reusable instructions</td><td>User/host selects and applies</td></tr></tbody></table></div>
+<p>An MCP server can expose all three together. Example: a database server can offer the schema as a Resource, querying as a Tool and SQL-writing guidance as a Prompt.</p>
+<hr>
+<h2 id="s6">6. Client-side feature: Elicitation</h2>
+<p>Elicitation means the MCP server needs to ask the user for additional information or confirmation.</p>
+<p>Example:<br>User: "Process the refund for the Dubai machine."<br>The server is missing the amount or a confirmation. It can ask the client for structured input.</p>
+<p>Two modes:</p>
+<ol><li><strong>Form mode:</strong> the client shows a form based on a schema.</li><li><strong>URL mode:</strong> the user is sent to a secure external URL; useful for entering sensitive credentials or OAuth.</li></ol>
+<p>Flow:</p>
+<ol><li>The client sends a tool call/request.</li><li>The server needs extra user input.</li><li>The server returns an <code>input_required</code> result with an elicitation request.</li><li>The host collects the input/confirmation from the user.</li><li>The client continues/retries the original request with the responses.</li></ol>
+<p><strong>Important:</strong> Elicitation is a protocol pattern for user-confirmation UI. It does not by itself replace backend RBAC, payment approval policy or audit logging.</p>
+<hr>
+<h2 id="s7">7. Transport: STDIO vs Streamable HTTP</h2>
+<h3>STDIO</h3>
+<p>For local process communication.</p>
+<pre><code>MCP Host
+  |
+  | stdin / stdout
+  v
+Local MCP Server Process</code></pre>
+<ul><li>The host launches the server process.</li><li>Messages are exchanged over the standard input/output streams.</li><li>Common for local tools, developer machines and filesystem access.</li><li>No network server is needed.</li><li>Keep stdout clean for protocol messages; send logs to stderr.</li></ul>
+<h3>Streamable HTTP</h3>
+<p>For remote/network MCP servers.</p>
+<pre><code>MCP Host / Client
+       |
+       | HTTPS + JSON-RPC
+       v
+Remote MCP Server
+       |
+       v
+Internal APIs / DB / Services</code></pre>
+<ul><li>HTTP POST request/response.</li><li>Optional Server-Sent Events (SSE) for streaming.</li><li>Multiple clients can use one remote server.</li><li>HTTP auth patterns such as bearer tokens, API keys and custom headers can be supported; OAuth is recommended.</li><li>Use HTTPS.</li></ul>
+<p><strong>Warning about old tutorials:</strong> Older MCP material may refer to an "HTTP+SSE" transport. In the current architecture docs, Streamable HTTP is the primary remote transport. For a new implementation, follow the SDK/docs of the current version.</p>
+<hr>
+<h2 id="s8">8. Discovery, capabilities, versioning, notifications</h2>
+<p>An MCP client does not need to hardcode a server's tools. It can discover them.</p>
+<p>Typical flow:</p>
+<ol><li>Connect to the server.</li><li>Discover supported versions, server identity and capabilities via <code>server/discover</code>.</li><li>Discover the available primitives via <code>tools/list</code>, <code>resources/list</code>, <code>prompts/list</code>.</li><li>Provide the relevant tool definitions/context to the model.</li><li>When the model requests a tool, send <code>tools/call</code>.</li><li>The server returns the result.</li></ol>
+<h3>Capability negotiation</h3>
+<p>Client and server each declare which protocol features they support. Use an optional feature only when both sides advertise support for it.</p>
+<h3>Notifications</h3>
+<p>A server can notify clients of changes, for example that the tool list has been updated. A client can listen for relevant updates through subscriptions. Do not assume every client automatically receives unsolicited notifications.</p>
+<h3>Caching / pagination</h3>
+<p>Discovery/list responses can carry cache hints (<code>ttlMs</code>, <code>cacheScope</code>), and large lists can be paginated with cursors. Do not treat a cache as a permission boundary; handle cache scope carefully per user/tenant.</p>
+<hr>
+<h2 id="s9">9. Important changes / deprecations in MCP 2026-07-28</h2>
+<p>According to the current version's docs:</p>
+<ul><li>Per-request <code>_meta</code> carries the protocol version, client identity and capabilities.</li><li><code>server/discover</code> is the standard method for discovering supported versions, capabilities and server identity.</li><li>Extensions are part of the official protocol ecosystem and are opt-in through capability negotiation.</li><li><strong>Roots deprecated</strong>: pass directory/file scope through tool parameters, resource URIs or server configuration.</li><li><strong>Sampling deprecated</strong>: integrate LLM provider APIs directly for model completions; no core replacement is defined for requesting completions from the MCP client.</li><li><strong>Protocol logging deprecated</strong>: STDIO server logs go to stderr; use OpenTelemetry for distributed tracing/telemetry.</li></ul>
+<p>When reading older tutorials, check the protocol version. Not every tutorial's flow matches the current revision.</p>
+<hr>
+<h2 id="s10">10. Security — the most critical part of MCP</h2>
+<p>MCP tools can read data and trigger real-world actions. So never assume by default that an MCP server is trusted.</p>
+<h3>Core security rules</h3>
+<ol><li><strong>Authentication:</strong> Who is connecting?</li><li><strong>Authorization:</strong> Which resources/actions is this identity allowed?</li><li><strong>User consent:</strong> The user must understand what data is being shared and what action is being executed.</li><li><strong>Least privilege:</strong> Give each tool the minimum permissions it needs.</li><li><strong>Input validation:</strong> JSON Schema plus server-side business validation.</li><li><strong>Tenant isolation:</strong> Enforce tenant/org scope in every DB/API query.</li><li><strong>Secrets:</strong> Tokens/API keys must not leak into logs, prompts, tool results or plain config.</li><li><strong>Audit:</strong> Record the actor, target, timestamp and outcome of important reads/writes/actions.</li><li><strong>Rate limits/timeouts:</strong> Control abuse, runaway loops and expensive calls.</li><li><strong>Output hygiene:</strong> Redact sensitive fields; never blindly follow untrusted external text as instructions.</li></ol>
+<h3>Tool design best practices</h3>
+<ul><li>One tool = one clearly defined job.</li><li>Avoid broad tools like <code>delete_everything</code>.</li><li>Build narrow tools like <code>get_ticket</code>, <code>add_internal_note</code>, <code>send_customer_reply</code>.</li><li>Keep read-only tools separate from tools with side effects.</li><li>Put a confirmation/approval gate in front of destructive/financial actions.</li><li>Keep tool descriptions accurate; do not overstate a capability to the model.</li><li>A server-side permission check is mandatory. The model saying so is not authorization.</li><li>Use idempotency keys wherever retries could create duplicate side effects.</li></ul>
+<p><strong>Golden rule:</strong> The MCP protocol standardizes connectivity; the security policy is something your application/server must implement.</p>
+<hr>
+<h2 id="s11">11. MCP Extensions — optional features on top of the core protocol</h2>
+<p>Extensions are used when you need a capability beyond core MCP. Extensions are <strong>opt-in</strong>; both client and server must advertise/agree on support.</p>
+<p>Identifier format:<br><code>vendor-prefix/extension-name</code></p>
+<p>Official prefix: <code>io.modelcontextprotocol/...</code><br>Third-party prefix: reverse-DNS style from a domain you own, e.g. <code>com.example/...</code>.</p>
+<h3>Extension lifecycle</h3>
+<div class="tw"><table><thead><tr><th>Stage</th><th>Meaning</th><th>Risk</th></tr></thead><tbody><tr><td>Experimental</td><td>Prototype; may change or be removed</td><td>High — do not make it a production dependency without pinning/review</td></tr><tr><td>Beta</td><td>Real usage/testing; breaking changes rare but possible</td><td>Medium — check version and compatibility</td></tr><tr><td>Stable</td><td>Behavior fixed for a defined protocol revision</td><td>Lower — still verify client/server support</td></tr></tbody></table></div>
+<p>Extensions start as Experimental, normally pass through Beta, and can then be promoted to Stable or to Core. SDK support is optional; an SDK implementing MCP does not mean it supports every extension.</p>
+<h3>Official extensions listed in the supplied overview</h3>
+<div class="tw"><table><thead><tr><th>Extension</th><th>Stage in docs</th><th>What it does</th></tr></thead><tbody><tr><td>OAuth Client Credentials</td><td>Stable</td><td>Machine-to-machine OAuth authentication</td></tr><tr><td>Enterprise-Managed Authorization</td><td>Stable</td><td>Centralized enterprise auth/control</td></tr><tr><td>MCP Apps</td><td>Stable</td><td>Interactive UI inside the chat</td></tr><tr><td>MCP Tasks</td><td>Beta, destination Core</td><td>Long-running async operations</td></tr><tr><td>Skills over MCP</td><td>Beta</td><td>Discover/read agent skills/instructions from a server</td></tr><tr><td>Server Cards</td><td>Beta</td><td>Server metadata discovery over HTTP</td></tr><tr><td>Events</td><td>Beta</td><td>Subscribe to upstream events via polling/push/webhook</td></tr><tr><td>Interceptors</td><td>Experimental</td><td>Intercept/validate/transform operations</td></tr><tr><td>Variants</td><td>Experimental</td><td>Expose multiple variants of a server</td></tr><tr><td>Tool Annotations</td><td>Experimental</td><td>Tool action metadata/trust signals</td></tr><tr><td>File Uploads</td><td>Experimental</td><td>Out-of-band file transfer</td></tr><tr><td>Filesystems</td><td>Experimental</td><td>Richer file operations on resources</td></tr></tbody></table></div>
+<p>Status can change over time. Re-check the live extension page and support matrix before going to production.</p>
+<hr>
+<h2 id="s12">12. MCP Tasks — for long-running work</h2>
+<p>A normal tool call is ideal for a short request/response. But a CI job, bulk processing, a deployment, an approval or a long-running AI job can take minutes or hours.</p>
+<p>The MCP Tasks extension lets a server return a durable <code>taskId</code> instead of returning the final result immediately.</p>
+<h3>Lifecycle</h3>
+<pre><code>Client calls tool
+      |
+      v
+Server creates durable task
+      |
+      v
+Returns taskId + status
+      |
+      v
+Client polls tasks/get
+      |
+      +---- working
+      |
+      +---- input_required --&gt; user input --&gt; tasks/update
+      |
+      +---- completed --&gt; final result
+      |
+      +---- failed / cancelled</code></pre>
+<p>Statuses:</p>
+<ul><li><code>working</code></li><li><code>input_required</code></li><li><code>completed</code></li><li><code>failed</code></li><li><code>cancelled</code></li></ul>
+<p>Methods include:</p>
+<ul><li><code>tasks/get</code> — read status/result.</li><li><code>tasks/update</code> — provide the requested input.</li><li><code>tasks/cancel</code> — request cancellation.</li></ul>
+<p>Cancellation is cooperative; the server receiving a cancellation request does not mean the operation stopped instantly.</p>
+<p><strong>Use cases:</strong> human approvals, CI/CD, long-running data processing, batch jobs, external job systems, unreliable connections.</p>
+<p><strong>Important:</strong> The Tasks extension is not automatically a replacement for a workflow engine. It standardizes the MCP-level async task handle, status and input interaction. The actual durable execution, retries, worker recovery and business consistency must be implemented by the server.</p>
+<hr>
+<h2 id="s13">13. MCP Apps — UI inside the chat</h2>
+<p>MCP Apps is an extension for rendering interactive HTML-based UI inside the MCP host/conversation.</p>
+<p>Examples:</p>
+<ul><li>Interactive chart/dashboard</li><li>Forms with validation</li><li>Map/data explorer</li><li>PDF/3D/media viewer</li><li>Monitoring interface</li></ul>
+<p>How it works:</p>
+<ol><li>An MCP tool declares a UI resource URI in its metadata (<code>ui://...</code> pattern).</li><li>The host fetches the UI resource.</li><li>The host renders it in a sandboxed iframe.</li><li>The UI and host communicate using JSON-RPC-style messaging.</li><li>The UI can call MCP tools through the host, under its consent/capability rules.</li></ol>
+<p>Advantages:</p>
+<ul><li>The user does not leave the conversation.</li><li>Context and UI live in one place.</li><li>Existing host capabilities can be reused.</li><li>Sandboxed iframe isolation.</li></ul>
+<p>If you do not need rich interaction, a normal web app may be simpler. Checking host support and the extension capability is mandatory.</p>
+<hr>
+<h2 id="s14">14. Skills over MCP</h2>
+<p>The Skills over MCP extension provides a pattern for discovering and reading the Agent Skills/instructions available on a server.</p>
+<p>Simple distinction:</p>
+<ul><li>A <strong>Tool</strong> says which action to execute.</li><li>A <strong>Resource</strong> provides data/context.</li><li>A <strong>Prompt</strong> provides a reusable prompt template.</li><li>A <strong>Skill</strong> can give an agent a reusable procedure, instructions and supporting files for a task or area.</li></ul>
+<p>Example: a Wendor server exposes a <code>payment-investigation</code> skill containing:</p>
+<ul><li>Investigation steps</li><li>Required evidence</li><li>Payment status definitions</li><li>Relevant supporting docs</li></ul>
+<p>A client can discover/read the skill and apply it in its own agent runtime. This extension is Beta; verify implementation support.</p>
+<hr>
+<h2 id="s15">15. MCP Registry — a metadata discovery catalog for servers</h2>
+<p>Do not confuse the MCP Registry with the npm registry.</p>
+<ul><li><strong>MCP Registry:</strong> a centralized catalog for storing/discovering metadata about MCP servers.</li><li><strong>npm/PyPI/Docker Hub:</strong> host the actual package/code/binary.</li><li><strong>MCP Marketplace/Aggregator:</strong> can consume registry metadata to provide curated listings, ratings and search UX.</li></ul>
+<p>The Registry holds <code>server.json</code>-style metadata, such as:</p>
+<ul><li>Unique server name/namespace (reverse DNS style)</li><li>Package name or remote server URL</li><li>Install/run instructions</li><li>Command-line arguments and environment variables</li><li>Description and capabilities</li></ul>
+<h3>Registry ecosystem</h3>
+<pre><code>MCP Server Developer
+        |
+        | publish metadata
+        v
+Official MCP Registry
+        |
+        | REST API / metadata
+        v
+Marketplace / Aggregator
+        |
+        v
+MCP Host / Developer discovers server
+
+Actual server code/package:
+npm / PyPI / Docker / publicly accessible remote endpoint</code></pre>
+<p>Important points:</p>
+<ul><li>The official registry page currently describes it as a <strong>Preview</strong>; breaking changes/data resets are possible.</li><li>Namespace ownership is established through DNS/GitHub verification.</li><li>The Registry primarily hosts metadata; it does not fully security-audit server code.</li><li>Package registries and downstream aggregators may do their own scanning/curation.</li><li>The public registry is not for private/internal-only servers. A private organization can operate its own private registry/marketplace.</li><li>The Registry is mainly intended for downstream aggregators; host apps generally consume aggregator APIs.</li><li>The official registry code is not designed for self-hosting.</li></ul>
+<p><strong>A registry listing is not a trust/safety guarantee.</strong> Independently review the server's source, maintainer, permissions, dependencies, releases, auth and network behavior.</p>
+<hr>
+<h2 id="s16">16. MCP vs REST API vs Function Calling vs Agent Framework</h2>
+<div class="tw"><table><thead><tr><th>Concept</th><th>Main job</th></tr></thead><tbody><tr><td>REST API</td><td>Expose application/service endpoints</td></tr><tr><td>LLM Function Calling</td><td>Let the model generate a structured function-call request</td></tr><tr><td>MCP</td><td>A standard client-server protocol between AI apps and external tools/context</td></tr><tr><td>LangChain / LangGraph / Mastra</td><td>Build LLM/agent execution, reasoning, tools and workflows</td></tr><tr><td>Step Functions / Temporal</td><td>Durable business workflow orchestration</td></tr></tbody></table></div>
+<p>An MCP server can call a REST API internally. Inside an MCP tool call, your NestJS service/REST API can be what actually executes.</p>
+<p><strong>MCP vs function calling:</strong> Function calling can be the interface between a model provider and an application. MCP provides a standardized protocol for external server discovery, communication and capabilities. A host can adapt MCP tools into the model's function/tool format.</p>
+<p><strong>MCP vs LangGraph/Mastra:</strong> They are not competing products. A LangGraph/Mastra agent runtime can use an MCP client to access the tools of external MCP servers. You can also expose your own MCP server.</p>
+<hr>
+<h2 id="s17">17. Practical use of MCP in the context of Wendy</h2>
+<p>For Wendy, a <strong>Wendor MCP Server</strong> could be built that exposes the existing NestJS business services as controlled tools/resources.</p>
+<h3>Example tools</h3>
+<p>Read-only:</p>
+<ul><li><code>search_tickets</code></li><li><code>get_ticket_details</code></li><li><code>get_machine_status</code></li><li><code>get_machine_heartbeat_history</code></li><li><code>get_payment_attempt</code></li><li><code>search_knowledge_base</code></li></ul>
+<p>Write/action:</p>
+<ul><li><code>add_internal_ticket_note</code></li><li><code>draft_customer_reply</code></li><li><code>send_customer_reply</code></li><li><code>create_refund_request</code></li><li><code>restart_machine</code> (if authorized and supported)</li></ul>
+<h3>Example resources</h3>
+<ul><li><code>wendor://tickets/{ticketId}</code></li><li><code>wendor://machines/{machineId}/status</code></li><li><code>wendor://payments/{paymentId}</code></li><li><code>wendor://knowledge/{documentId}</code></li></ul>
+<h3>Example prompts / skills</h3>
+<ul><li><code>investigate_payment_failure</code></li><li><code>diagnose_machine_offline</code></li><li><code>prepare_customer_safe_reply</code></li></ul>
+<h3>Recommended architecture</h3>
+<pre><code>Claude / Cursor / Wendy AI Host
+            |
+         MCP Client
+            |
+            v
+     Wendor MCP Server
+       (NestJS module/service)
+            |
+      Auth + Tenant Scope
+            |
+      Tool-level RBAC
+            |
+     Existing Domain Services
+       /       |        \
+  Tickets   Payments   Machines
+       \       |        /
+          PostgreSQL</code></pre>
+<p>Do not give the MCP server direct, unrestricted database access. Reuse the existing NestJS service layer, where tenant checks, permissions, validation and audit may already be implemented.</p>
+<p><strong>Important design point:</strong> The MCP server is only an integration surface. The durable owner of Wendy business workflows such as Ticket Analysis, Human Approval/Action and Learning can stay separate (e.g. Step Functions). An MCP tool can request <code>start_ticket_analysis</code> and surface the long-running result through the Tasks extension — provided both client and server support Tasks.</p>
+<hr>
+<h2 id="s18">18. Practical build checklist</h2>
+<h3>When building an MCP server</h3>
+<ul><li>Choose an official SDK (TypeScript, Python, etc.).</li><li>Decide between STDIO and Streamable HTTP.</li><li>Define the server identity/version.</li><li>Keep tools/resources/prompts narrow and well described.</li><li>Define input/output JSON Schemas.</li><li>Keep errors meaningful and safe; do not expose secrets or stack traces.</li><li>Implement AuthN/AuthZ, tenant isolation and user consent.</li><li>Add rate limits, timeouts, cancellation and audit.</li><li>If the tool list can change, handle notifications/caching behavior.</li><li>If you use extensions, check capability negotiation on both sides.</li><li>Write automated integration/conformance tests.</li><li>Inspect/test with a development tool such as MCP Inspector.</li></ul>
+<h3>When building an MCP client/host</h3>
+<ul><li>Manage server configuration and trust policy.</li><li>Discover server identity and capabilities.</li><li>Validate/consume tool schemas.</li><li>Expose only relevant tools to the model; avoid huge tool lists or use progressive discovery.</li><li>Ask for user confirmation before a risky action.</li><li>Handle server disconnects, timeouts, cancellation and malformed results.</li><li>Treat tool outputs as untrusted input.</li><li>Maintain per-user/per-tenant access control.</li></ul>
+<h3>Production readiness</h3>
+<ul><li>Least-privilege credentials.</li><li>HTTPS for remote transport.</li><li>OAuth/token expiry/rotation.</li><li>A secrets manager.</li><li>Audit logs and OpenTelemetry.</li><li>Dependency/package pinning and vulnerability scanning.</li><li>Idempotent tool execution for side effects.</li><li>Explicit approval for financial/destructive operations.</li><li>Do not treat registry metadata as proof of code security.</li><li>Carefully version-pin Experimental/Beta extensions.</li></ul>
+<hr>
+<h2 id="s19">19. Learning order — what to read in which sequence</h2>
+<ol><li><strong>Host / Client / Server</strong> — get the roles crystal clear.</li><li><strong>Tools / Resources / Prompts</strong> — understand the core primitives.</li><li><strong>JSON-RPC + discovery + capabilities</strong> — the protocol's request-response flow.</li><li><strong>STDIO vs Streamable HTTP</strong> — local vs remote deployment.</li><li><strong>Elicitation + security</strong> — user input, consent, auth, permissions.</li><li><strong>Extensions lifecycle</strong> — Experimental/Beta/Stable.</li><li><strong>Tasks + MCP Apps + Skills</strong> — advanced capabilities.</li><li><strong>Registry</strong> — discovering/publishing servers and the ecosystem.</li><li><strong>Build a small TypeScript MCP server</strong> — a calculator or a read-only ticket search.</li><li><strong>Connect it to an MCP host</strong> — test tool discovery and calls.</li><li><strong>Add auth, tenant isolation, audit, then write actions</strong> — production discipline.</li></ol>
+<hr>
+<h2 id="s20">20. Final mental model — what to remember</h2>
+<ul><li><strong>MCP = a standard connector/protocol.</strong></li><li><strong>Host = the AI application.</strong></li><li><strong>Client = the host's connection component for one server.</strong></li><li><strong>Server = a program that exposes capabilities.</strong></li><li><strong>Tool = action.</strong></li><li><strong>Resource = context/data.</strong></li><li><strong>Prompt = reusable instruction template.</strong></li><li><strong>Elicitation = the server asks the user for input/confirmation.</strong></li><li><strong>STDIO = local process transport.</strong></li><li><strong>Streamable HTTP = remote transport.</strong></li><li><strong>Extension = optional extra capability.</strong></li><li><strong>Tasks = a durable handle/status flow for a long-running MCP operation.</strong></li><li><strong>MCP Apps = interactive UI inside the conversation.</strong></li><li><strong>Registry = a server metadata catalog, not the actual code/package registry.</strong></li></ul>
+<p>If these concepts are clear, you understand the major architecture of the MCP docs. The rest of the specification mostly details exact JSON schemas, method names, error semantics, negotiation rules and implementation requirements.</p>
+<hr>
+<h2 id="s21">Official references</h2>
+<ul><li><a href="https://modelcontextprotocol.io/docs/2026-07-28/getting-started/intro">Getting started — What is MCP?</a></li><li><a href="https://modelcontextprotocol.io/specification/2026-07-28">Specification — 2026-07-28</a></li><li><a href="https://modelcontextprotocol.io/docs/2026-07-28/learn/architecture">Architecture overview</a></li><li><a href="https://modelcontextprotocol.io/docs/2026-07-28/learn/server-concepts">Understanding MCP servers</a></li><li><a href="https://modelcontextprotocol.io/docs/2026-07-28/learn/client-concepts">Understanding MCP clients</a></li><li><a href="https://modelcontextprotocol.io/extensions/overview">Extensions overview</a></li><li><a href="https://modelcontextprotocol.io/extensions/tasks/overview">MCP Tasks</a></li><li><a href="https://modelcontextprotocol.io/extensions/apps/overview">MCP Apps</a></li><li><a href="https://modelcontextprotocol.io/registry/about">MCP Registry</a></li></ul>
+<p><strong>Note:</strong> The MCP ecosystem evolves rapidly. Re-check the official docs at implementation time, especially for Beta/Experimental extensions, the Registry's preview status and SDK support.</p>
+</main></div></body></html>

@@ -21,7 +21,7 @@ The numbers match the roadmap topics, so you can read the roadmap's sources and 
 |---|---|---|---|
 | 01 | Context Engineering & Token Economics | Tokens, context anatomy, lost-in-the-middle placement, compaction, prompt caching math, budgets and cut rules | [open](https://hanish2022.github.io/Learning-Material/guides/01-context-engineering-and-token-economics.html) |
 | 02 | Durable Agent Orchestration | Checkpoints vs replay, LangGraph + Postgres, human-in-the-loop, Temporal, idempotency, retries and limits | [open](https://hanish2022.github.io/Learning-Material/guides/02-durable-agent-orchestration.html) |
-| 03 | Tool Use & MCP | Host/client/server, JSON-RPC, tools/resources/prompts, transports, security, Tasks, MCP Apps, Registry | [Markdown](guides/03-mcp-practical-guide.md) |
+| 03 | Tool Use & MCP | Host/client/server, JSON-RPC, tools/resources/prompts, transports, security, Tasks, MCP Apps, Registry | [open](https://hanish2022.github.io/Learning-Material/guides/03-mcp-practical-guide.html) |
 | 04 | LLM Routing (System-1 vs System-2) | RouteLLM, FrugalGPT, LiteLLM, calibration, a hybrid production router | [open](https://hanish2022.github.io/Learning-Material/guides/04-llm-routing.html) |
 | 05 | Advanced RAG & Evaluation | Contextual Retrieval, hybrid search + reranking, GraphRAG, Self-RAG, Ragas | [open](https://hanish2022.github.io/Learning-Material/guides/05-advanced-rag-and-evaluation.html) |
 | 06 | Agent Memory & Context Engineering | MemGPT, Letta, Mem0, Generative Agents, a NestJS implementation sketch | [open](https://hanish2022.github.io/Learning-Material/guides/06-agent-memory-and-context-engineering.html) |
